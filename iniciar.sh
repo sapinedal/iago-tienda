@@ -8,5 +8,5 @@ if [ "$(php artisan tinker --execute 'echo App\Models\User::count();' | tail -1)
   php artisan make:filament-user || exit 1
 fi
 echo "\nTienda: http://localhost:8000   Panel: http://localhost:8000/admin   (Ctrl+C para cerrar)"
-# Límites de subida ampliados: los de PHP (2 MB) no alcanzan para fotos grandes.
-cd public && exec php -d upload_max_filesize=12M -d post_max_size=150M -S localhost:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+# Límites de subida ampliados: los de PHP (2 MB) no alcanzan para fotos ni videos.
+cd public && exec php -d upload_max_filesize=100M -d post_max_size=150M -S localhost:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php

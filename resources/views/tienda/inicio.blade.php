@@ -7,7 +7,7 @@
     @if (ajuste('portada_texto'))<p>{{ ajuste('portada_texto') }}</p>@endif
     <a class="boton claro" href="#piezas">{{ ajuste('portada_boton') }}</a>
   </div>
-  <img class="portada-joya" src="{{ ajuste('portada_imagen') ? Storage::disk('public')->url(ajuste('portada_imagen')) : asset('tienda/img/colgante-estrella-oro.svg') }}" alt="">
+  <img class="portada-joya" src="{{ ajuste('portada_imagen') ? Storage::disk(config('filesystems.medios'))->url(ajuste('portada_imagen')) : asset('tienda/img/colgante-estrella-oro.svg') }}" alt="">
   <div class="hilo" aria-hidden="true"><svg viewBox="0 0 240 240"><path d="M120 20C136 104 136 104 220 120C136 136 136 136 120 220C104 136 104 136 20 120C104 104 104 104 120 20Z"/></svg></div>
 </section>
 

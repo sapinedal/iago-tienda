@@ -8,6 +8,7 @@ use App\Models\Cupon;
 use App\Models\Foto;
 use App\Models\Producto;
 use App\Models\Variante;
+use App\Models\Video;
 use App\Policies\CatalogoPolicy;
 use App\Support\Ajustes;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ([Categoria::class, Coleccion::class, Producto::class, Foto::class, Variante::class, Cupon::class] as $modelo) {
+        foreach ([Categoria::class, Coleccion::class, Producto::class, Foto::class, Video::class, Variante::class, Cupon::class] as $modelo) {
             Gate::policy($modelo, CatalogoPolicy::class);
         }
         if ($proxies = config('app.proxies')) {

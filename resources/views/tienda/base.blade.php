@@ -1,10 +1,10 @@
 @php
     $archivo = fn (string $a) => asset('tienda/'.$a).'?v='.filemtime(public_path('tienda/'.$a));
-    $subida = fn (?string $ruta, string $propia) => $ruta ? Storage::disk('public')->url($ruta) : asset('tienda/img/'.$propia);
+    $subida = fn (?string $ruta, string $propia) => $ruta ? Storage::disk(config('filesystems.medios'))->url($ruta) : asset('tienda/img/'.$propia);
     $wa = fn (string $texto) => App\Services\MensajeWhatsApp::url(ajuste('whatsapp'), $texto);
     $titulo ??= ajuste('seo_titulo');
     $descripcion ??= ajuste('seo_descripcion');
-    $imagen ??= ajuste('seo_imagen') ? url(Storage::disk('public')->url(ajuste('seo_imagen'))) : null;
+    $imagen ??= ajuste('seo_imagen') ? url(Storage::disk(config('filesystems.medios'))->url(ajuste('seo_imagen'))) : null;
 @endphp
 <!DOCTYPE html>
 <html lang="es">

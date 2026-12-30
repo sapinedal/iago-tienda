@@ -200,23 +200,29 @@ contar();
 /* ---------- Página de la joya ---------- */
 if ($("#joya-form")) {
   const form = $("#joya-form");
-  const { variantes, fotos } = JSON.parse($("#datos-joya").textContent);
+  const { variantes, fotos, videos } = JSON.parse($("#datos-joya").textContent);
   const valor = (n) => new FormData(form).get(n);
   const elegida = () => variantes.find((v) => v.material === valor("material") && (!form.elements.opcion || v.opcion === valor("opcion")));
 
   const verFoto = (f) => {
-    $("#foto").src = f.url;
+    const video = $("#video");
+    video.pause();
+    video.hidden = !f.video;
+    $("#foto").hidden = !!f.video;
+    if (f.video) {
+      if (video.getAttribute("src") !== f.url) video.src = f.url;
+    } else $("#foto").src = f.url;
     document.querySelectorAll("#miniaturas button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.url === f.url));
   };
   const cambiarMaterial = () => {
     const m = valor("material");
     const propias = fotos.filter((f) => f.material === m);
     const visibles = [...propias, ...fotos.filter((f) => !f.material)];
-    const lista = visibles.length ? visibles : fotos;
+    const lista = [...(visibles.length ? visibles : fotos), ...videos];
     $("#miniaturas").replaceChildren(...(lista.length > 1 ? lista.map((f, i) => {
-      const b = el("button", { type: "button", onclick: () => verFoto(f) }, el("div", { className: "foto" }, el("img", { src: f.url, alt: "" })));
+      const b = el("button", { type: "button", onclick: () => verFoto(f) }, el("div", { className: f.video ? "foto es-video" : "foto" }, ...(f.video ? (lista[0].video ? [] : [el("img", { src: lista[0].url, alt: "" })]) : [el("img", { src: f.url, alt: "" })])));
       b.dataset.url = f.url;
-      b.setAttribute("aria-label", `Foto ${i + 1}`);
+      b.setAttribute("aria-label", f.video ? "Ver video" : `Foto ${i + 1}`);
       return b;
     }) : []));
     if (lista[0]) verFoto(lista[0]);

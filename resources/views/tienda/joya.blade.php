@@ -11,6 +11,7 @@
             'quedan' => $v->existencias !== null && $v->existencias > 0 && $v->existencias <= 3 ? $v->existencias : null,
         ])->values(),
         'fotos' => $producto->fotos->map(fn ($f) => ['url' => $f->url(), 'material' => $f->material])->values(),
+        'videos' => $producto->videos->map(fn ($v) => ['url' => $v->url(), 'video' => true])->values(),
     ];
     $rasterizada = $portada && ! str_ends_with($portada->ruta, '.svg');
 @endphp
@@ -22,7 +23,7 @@
 @section('contenido')
 <article class="joya">
   <div class="galeria">
-    <div class="foto"><img id="foto" src="{{ $portada?->url() }}" alt="{{ $producto->nombre }} en {{ $primero }}" @if (! $portada) hidden @endif></div>
+    <div class="foto"><img id="foto" src="{{ $portada?->url() }}" alt="{{ $producto->nombre }} en {{ $primero }}" @if (! $portada) hidden @endif><video id="video" controls playsinline preload="metadata" aria-label="Video de {{ $producto->nombre }}" hidden></video></div>
     <div class="miniaturas" id="miniaturas"></div>
   </div>
   <form class="joya-datos" id="joya-form" data-nombre="{{ $producto->nombre }}">

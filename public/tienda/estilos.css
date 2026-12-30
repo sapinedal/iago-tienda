@@ -113,6 +113,8 @@ fieldset{border:0;margin:24px 0 0;padding:0}legend{padding:0;margin-bottom:10px}
 .ocupado{opacity:.55;pointer-events:none}
 
 .joya{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,80px);padding:clamp(24px,4vw,56px) var(--lado) clamp(56px,8vw,104px);max-width:1320px;margin:auto}
+.galeria video{width:100%;height:100%;object-fit:contain;background:var(--tinta)}.galeria [hidden]{display:none}
+.es-video{position:relative}.es-video:after{content:"";position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;background:rgba(28,26,23,.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M12 9l10 6-10 6z' fill='%23F7F3EC'/%3E%3C/svg%3E")}
 .galeria .foto{aspect-ratio:4/5;max-height:calc(100svh - 130px);width:100%}
 .miniaturas{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .miniaturas button{width:72px;padding:0;border:1px solid transparent;background:none}.miniaturas button[aria-pressed=true]{border-color:var(--tinta)}

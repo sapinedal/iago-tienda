@@ -33,6 +33,11 @@ class Producto extends Model
         return $this->hasMany(Foto::class)->orderBy('orden')->orderBy('id');
     }
 
+    public function videos(): HasMany
+    {
+        return $this->hasMany(Video::class)->orderBy('orden')->orderBy('id');
+    }
+
     public function variantes(): HasMany
     {
         return $this->hasMany(Variante::class)->orderBy('orden')->orderBy('id');

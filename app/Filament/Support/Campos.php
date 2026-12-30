@@ -35,10 +35,18 @@ class Campos
     /** Solo imágenes de mapa de bits: un SVG subido podría traer código. */
     public static function imagen(string $campo, string $carpeta, int $ancho = 1600): FileUpload
     {
-        return FileUpload::make($campo)->disk('public')->visibility('public')->directory($carpeta)
+        return FileUpload::make($campo)->disk(config('filesystems.medios'))->visibility('public')->directory($carpeta)
             ->image() // va antes: por sí sola admite cualquier image/*, incluido SVG
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)
             ->automaticallyResizeImagesMode('contain')->automaticallyResizeImagesToWidth((string) $ancho)
             ->automaticallyResizeImagesToHeight((string) (int) ($ancho * 1.25))->automaticallyUpscaleImagesWhenResizing(false);
+    }
+
+    public static function video(string $campo, string $carpeta): FileUpload
+    {
+        return FileUpload::make($campo)->disk(config('filesystems.medios'))->visibility('public')->directory($carpeta)
+            ->acceptedFileTypes(['video/mp4', 'video/webm'])->maxSize(102400)
+            ->validationMessages(['mimetypes' => 'El video debe ser MP4 o WebM.'])
+            ->helperText('MP4 o WebM, hasta 100 MB. Los videos .MOV del iPhone no se ven en todos los celulares: envíatelo por WhatsApp y sube el que guardes desde el chat.');
     }
 }

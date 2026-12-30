@@ -30,7 +30,7 @@ class TiendaController extends Controller
 
     public function joya(string $slug): View
     {
-        $producto = Producto::publicado()->with(['fotos', 'categoria', 'variantes' => fn ($q) => $q->where('activa', true)])
+        $producto = Producto::publicado()->with(['fotos', 'videos', 'categoria', 'variantes' => fn ($q) => $q->where('activa', true)])
             ->where('slug', $slug)->firstOrFail();
 
         return view('tienda.joya', ['producto' => $producto]);

@@ -90,7 +90,7 @@ class ProductoResource extends Resource
 
     public static function getRelations(): array
     {
-        return [RelationManagers\VariantesRelationManager::class, RelationManagers\FotosRelationManager::class];
+        return [RelationManagers\VariantesRelationManager::class, RelationManagers\FotosRelationManager::class, RelationManagers\VideosRelationManager::class];
     }
 
     public static function getPages(): array

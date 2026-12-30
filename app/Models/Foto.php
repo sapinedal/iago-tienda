@@ -19,6 +19,6 @@ class Foto extends Model
 
     public function url(): string
     {
-        return Storage::disk('public')->url($this->ruta);
+        return Storage::disk(config('filesystems.medios'))->url($this->ruta);
     }
 }

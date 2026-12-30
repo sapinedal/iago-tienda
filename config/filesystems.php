@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    /* Donde se guardan las fotos y videos de la tienda. Para pasar a S3: MEDIA_DISK=s3. */
+    'medios' => env('MEDIA_DISK', 'public'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
