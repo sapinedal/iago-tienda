@@ -11,7 +11,7 @@ class Categoria extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['visible' => 'boolean'];
+    protected $casts = ['visible' => 'boolean', 'ganancia' => 'integer'];
 
     public function productos(): HasMany
     {

@@ -6,6 +6,7 @@ use App\Filament\Support\Campos;
 use App\Models\Categoria;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -33,6 +34,8 @@ class CategoriaResource extends Resource
     {
         return $schema->columns(1)->components([
             ...Campos::nombreYEnlace(80),
+            TextInput::make('ganancia')->label('Ganancia')->suffix('%')->numeric()->integer()->minValue(0)->maxValue(1000)->visible(fn () => auth()->user()->esAdmin())
+                ->placeholder(fn () => (string) ajuste('ganancia_porcentaje'))->helperText('Se suma al costo de sus joyas. Vacío: usa la de los ajustes. Al cambiarla, usa "Aplicar ganancia" en Productos.'),
             Toggle::make('visible')->label('Visible en la tienda')->default(true),
         ]);
     }
@@ -44,6 +47,7 @@ class CategoriaResource extends Resource
             ->columns([
                 TextColumn::make('nombre')->searchable(),
                 TextColumn::make('productos_count')->label('Piezas')->counts('productos'),
+                TextColumn::make('ganancia')->suffix(' %')->visible(fn () => auth()->user()->esAdmin())->placeholder(fn () => ajuste('ganancia_porcentaje').' %'),
                 Campos::icono('visible'),
             ])
             ->recordActions([

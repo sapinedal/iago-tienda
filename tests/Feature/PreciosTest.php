@@ -26,12 +26,12 @@ class PreciosTest extends TestCase
         $cinco = Componente::create(['nombre' => 'Balín diamantado #5', 'precio_paquete' => 359000, 'unidades' => 10]);
         $this->assertSame(15500, $tres->costo());
 
-        $pagina = Livewire::test(Calculadora::class)
-            ->set('data.piezas', ['a' => ['componente_id' => $tres->id, 'cantidad' => 10], 'b' => ['componente_id' => $cinco->id, 'cantidad' => 2]])
-            ->set('data.con_tejido', true)->set('data.tejido', '50.000');
+        $pagina = Livewire::test(Calculadora::class)->set('cantidades', [$tres->id => 10, $cinco->id => 2])->set('tejido', 50000);
 
         $this->assertSame(['materiales' => 226800, 'tejido' => 50000, 'costo' => 276800, 'ganancia' => 41520, 'precio' => 318320], $pagina->instance()->resultado());
-        $pagina->assertSee('$318.320')->set('data.con_tejido', false)->assertSee('$260.820');
+        $pagina->assertSee('$318.320')->assertSee('$346.000')->set('tejido', 0)->assertSee('$260.820');
+        $pagina->set('cantidades', [$tres->id => -4, 999 => 5, 'x' => 'y'])->set('tejido', 'abc')->set('porcentaje', null);
+        $this->assertSame(0, $pagina->instance()->resultado()['precio']);
     }
 
     public function test_un_paquete_que_no_divide_exacto_se_redondea_hacia_arriba(): void
@@ -79,5 +79,21 @@ class PreciosTest extends TestCase
             $this->get($url)->assertForbidden();
         }
         Livewire::test(ListProductos::class)->assertActionHidden('ganancia');
+    }
+
+    public function test_cada_categoria_puede_tener_su_ganancia(): void
+    {
+        $manilla = $this->variante(100000, categoria: 'Manillas');
+        $topo = $this->variante(100000, categoria: 'Topos');
+        $manilla->producto->categoria->update(['ganancia' => 35]);
+        $this->actingAs($this->usuario());
+
+        Livewire::test(ListProductos::class)->callAction('ganancia');
+        $this->assertSame([135000, 115000], [$manilla->fresh()->precio, $topo->fresh()->precio]);
+
+        Livewire::test(VariantesRelationManager::class, ['ownerRecord' => $manilla->producto->fresh(), 'pageClass' => EditProducto::class])
+            ->call('updateTableColumnState', 'costo', (string) $manilla->id, '200.000');
+        $this->assertSame(270000, $manilla->fresh()->precio);
+        Livewire::test(Calculadora::class)->assertSet('porcentaje', 35)->assertSee('Manillas');
     }
 }

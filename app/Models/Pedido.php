@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\EstadoPedido;
 use App\Services\MensajeWhatsApp;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -40,6 +42,29 @@ class Pedido extends Model
         return $this->hasMany(Cuota::class)->orderBy('vence_en')->orderBy('numero');
     }
 
+    #[Scope]
+    protected function vigente(Builder $q): void
+    {
+        $q->where('estado', '!=', EstadoPedido::Cancelado);
+    }
+
+    /** Ventas confirmadas a las que les falta plata. */
+    #[Scope]
+    protected function porCobrar(Builder $q): void
+    {
+        $q->whereIn('estado', EstadoPedido::efectivos())
+            ->whereRaw('pedidos.total > (select coalesce(sum(valor), 0) from pagos where pagos.pedido_id = pedidos.id)');
+    }
+
+    /** Primero lo más vencido y al final lo que no tiene fecha. Misma cuenta que faltaPorCuota(), en SQL. */
+    #[Scope]
+    protected function porProximaFecha(Builder $q): void
+    {
+        $q->orderByRaw('(select min(c.vence_en) from (
+                select vence_en, sum(valor) over (order by vence_en, numero) as acumulado, sum(valor) over () as plan from cuotas where pedido_id = pedidos.id
+            ) c where c.acumulado > (select coalesce(sum(valor), 0) from pagos where pedido_id = pedidos.id) - greatest(0, pedidos.total - c.plan)) asc nulls last')->orderBy('id');
+    }
+
     public function pagado(): int
     {
         return (int) $this->pagos->sum('valor');
@@ -72,6 +97,14 @@ class Pedido extends Model
         $falta = $this->faltaPorCuota();
 
         return $this->estado->esEfectivo() ? $this->cuotas->first(fn (Cuota $c) => $falta[$c->id] > 0) : null;
+    }
+
+    /** Lo que falta de las cuotas cuya fecha ya pasó. */
+    public function vencido(): int
+    {
+        $falta = $this->faltaPorCuota();
+
+        return $this->estado->esEfectivo() ? (int) $this->cuotas->filter(fn (Cuota $c) => $c->vence_en->lt(today()))->sum(fn (Cuota $c) => $falta[$c->id]) : 0;
     }
 
     /** Un abono o el pago completo. Al quedar sin saldo, el pedido pasa a pagado. */

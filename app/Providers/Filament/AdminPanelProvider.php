@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\Acceso;
 use App\Filament\Pages\Resumen;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -12,6 +13,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Acceso::class)
             ->colors([
                 'primary' => Color::hex('#B08D57'),
             ])
@@ -37,6 +39,8 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.75rem')
             ->favicon(asset('tienda/img/icono.svg'))
             ->navigationGroups(['Ventas', 'Catálogo', 'Precios', 'Configuración'])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.app-head'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.app-menu'))
             ->navigationItems([
                 NavigationItem::make('Ver la tienda')->url('/', shouldOpenInNewTab: true)->icon(Heroicon::OutlinedGlobeAlt)->group('Configuración')->sort(9),
             ])

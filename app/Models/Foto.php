@@ -19,6 +19,7 @@ class Foto extends Model
 
     public function url(): string
     {
-        return Storage::disk(config('filesystems.medios'))->url($this->ruta);
+        // La marca de tiempo evita que el navegador siga mostrando una foto que ya se reemplazó.
+        return Storage::disk(config('filesystems.medios'))->url($this->ruta).'?v='.$this->updated_at?->timestamp;
     }
 }

@@ -60,6 +60,12 @@ class Producto extends Model
             ->whereHas('variantes', fn ($v) => $v->where('activa', true));
     }
 
+    /** Porcentaje sobre el costo: el de su categoría o, si no tiene, el de los ajustes. */
+    public function ganancia(): int
+    {
+        return $this->categoria?->ganancia ?? (int) ajuste('ganancia_porcentaje');
+    }
+
     public function agotado(): bool
     {
         return ! $this->variantes->contains(fn (Variante $v) => $v->disponible());

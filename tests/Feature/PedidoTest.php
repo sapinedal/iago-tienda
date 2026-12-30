@@ -43,6 +43,13 @@ class PedidoTest extends TestCase
         $this->assertStringNotContainsString('Subtotal', $m);
     }
 
+    public function test_basta_con_el_nombre_y_el_whatsapp(): void
+    {
+        $r = $this->postJson('/pedidos', $this->datosPedido([$this->item($this->variante())], 100000, ['ciudad' => '']))->assertOk();
+        $this->assertNull(Pedido::sole()->ciudad);
+        $this->assertStringNotContainsString('Ciudad', $this->texto($r));
+    }
+
     public function test_no_confia_en_el_total_del_navegador(): void
     {
         $v = $this->variante(100000);
@@ -61,7 +68,7 @@ class PedidoTest extends TestCase
     public function test_exige_datos_y_consentimiento(): void
     {
         $i = [$this->item($this->variante())];
-        foreach (['acepta' => false, 'nombre' => '', 'telefono' => '123', 'ciudad' => ''] as $campo => $malo) {
+        foreach (['acepta' => false, 'nombre' => '', 'telefono' => '123'] as $campo => $malo) {
             $this->postJson('/pedidos', $this->datosPedido($i, 100000, [$campo => $malo]))->assertUnprocessable()->assertJsonValidationErrors($campo);
         }
     }
@@ -132,5 +139,15 @@ class PedidoTest extends TestCase
         $p->acordarValores([$p->items[1]->id => 50000], 20000);
         $this->assertSame([200000, 220000], [$p->subtotal, $p->total]);
         $this->assertFalse($p->porConsultar());
+    }
+
+    public function test_la_forma_de_pago_elegida_llega_al_mensaje_y_solo_se_aceptan_las_de_la_tienda(): void
+    {
+        $item = $this->item($this->variante());
+        $r = $this->postJson('/pedidos', $this->datosPedido([$item], 100000, ['medio_pago' => 'Contraentrega']))->assertOk();
+        $this->assertSame('Contraentrega', Pedido::sole()->medio_pago);
+        $this->assertStringContainsString('Pago: Contraentrega', $this->texto($r));
+
+        $this->postJson('/pedidos', $this->datosPedido([$item], 100000, ['medio_pago' => 'Crédito']))->assertJsonValidationErrorFor('medio_pago');
     }
 }

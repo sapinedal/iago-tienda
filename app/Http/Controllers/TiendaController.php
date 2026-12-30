@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Categoria;
 use App\Models\Coleccion;
 use App\Models\Producto;
+use App\Services\MensajeWhatsApp;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class TiendaController extends Controller
@@ -33,12 +35,22 @@ class TiendaController extends Controller
         $producto = Producto::publicado()->with(['fotos', 'videos', 'categoria', 'variantes' => fn ($q) => $q->where('activa', true)])
             ->where('slug', $slug)->firstOrFail();
 
-        return view('tienda.joya', ['producto' => $producto]);
+        // Primero las de la misma categoría.
+        $relacionadas = Producto::publicado()->with(['fotos', 'variantes' => fn ($q) => $q->where('activa', true)])->whereKeyNot($producto->id)
+            ->orderByRaw('(categoria_id = ?) desc', [$producto->categoria_id])->orderByDesc('destacado')->orderBy('orden')->orderBy('id')->limit(4)->get();
+
+        return view('tienda.joya', compact('producto', 'relacionadas'));
     }
 
     public function privacidad(): View
     {
-        return view('tienda.privacidad');
+        $politica = MensajeWhatsApp::rellenar((string) ajuste('privacidad'), [
+            'responsable' => ajuste('responsable_nombre'), 'documento' => ajuste('responsable_documento'), 'direccion' => ajuste('responsable_direccion'),
+            'correo' => ajuste('correo'), 'whatsapp' => ajuste('whatsapp') ? '+'.ajuste('whatsapp') : '',
+            'responsable_o_iago' => ajuste('responsable_nombre') ?: 'El equipo de iago',
+        ]);
+
+        return view('tienda.privacidad', ['politica' => Str::markdown($politica, ['html_input' => 'escape', 'allow_unsafe_links' => false])]);
     }
 
     public function sitemap(): Response

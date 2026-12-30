@@ -1,4 +1,4 @@
 @extends('tienda.base', ['titulo' => 'Tratamiento de datos · iago'])
 @section('contenido')
-<section class="texto"><h1>Tratamiento de datos</h1><p>{!! nl2br(e(ajuste('privacidad'))) !!}</p></section>
+<section class="texto politica"><h1>Política de tratamiento de datos</h1>{!! $politica !!}</section>
 @endsection

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Models\Producto;
 use App\Models\User;
 use App\Services\Precios;
 use Filament\Actions\Action;
@@ -48,13 +49,13 @@ class Campos
             ->minValue(0)->maxValue(9999999999)->prefix('$')->suffix('COP');
     }
 
-    /** Costo que, al escribirlo, propone el precio de venta con la ganancia de los ajustes. */
-    public static function costo(): TextInput
+    /** Costo que, al escribirlo, propone el precio de venta con la ganancia de la joya. */
+    public static function costo(Producto $joya): TextInput
     {
         return self::pesos('costo')->label('Costo')->live(onBlur: true)
-            ->afterStateUpdated(function (Set $set, mixed $state) {
+            ->afterStateUpdated(function (Set $set, mixed $state) use ($joya) {
                 if (($costo = leerPesos((string) $state)) !== null) {
-                    $set('precio', Precios::venta($costo));
+                    $set('precio', Precios::venta($costo, $joya->ganancia()));
                 }
             });
     }

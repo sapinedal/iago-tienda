@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Categoria;
+use App\Models\Foto;
 use App\Models\Producto;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -16,7 +17,7 @@ use Illuminate\Support\Str;
  * Una fila por combinación de material y opción. Las celdas vacías no cambian lo que ya hay en la tienda
  * y nada se publica solo: los productos nuevos entran ocultos.
  */
-#[Signature('tienda:importar {carpeta=database/catalogo : Carpeta con productos.csv y fotos/}')]
+#[Signature('tienda:importar {carpeta=database/catalogo : Carpeta con productos.csv y fotos/} {--solo-fotos : Reemplaza las fotos ya cargadas sin tocar textos, precios ni existencias}')]
 #[Description('Crea o actualiza productos desde una hoja de cálculo')]
 class ImportarCatalogo extends Command
 {
@@ -32,6 +33,9 @@ class ImportarCatalogo extends Command
 
             return self::FAILURE;
         }
+        if ($this->option('solo-fotos')) {
+            return $this->reemplazarFotos($carpeta);
+        }
         $filas = $this->leer("{$carpeta}/productos.csv");
         $errores = $filas ? $this->errores($filas, $carpeta) : ['Las columnas deben ser: '.implode(', ', self::COLUMNAS)];
         if ($errores) {
@@ -43,6 +47,22 @@ class ImportarCatalogo extends Command
 
         DB::transaction(fn () => $filas->groupBy(fn (array $f) => Str::slug($f['producto']))
             ->each(fn (Collection $grupo, string $slug) => $this->guardar($slug, $grupo, $carpeta)));
+
+        return self::SUCCESS;
+    }
+
+    private function reemplazarFotos(string $carpeta): int
+    {
+        $cambiadas = 0;
+        foreach (Foto::where('ruta', 'like', 'productos/%')->get() as $foto) {
+            $archivo = "{$carpeta}/fotos/".basename($foto->ruta);
+            if (is_file($archivo)) {
+                Storage::disk(config('filesystems.medios'))->put($foto->ruta, file_get_contents($archivo), 'public');
+                $foto->touch();
+                $cambiadas++;
+            }
+        }
+        $this->info("Fotos reemplazadas: {$cambiadas}");
 
         return self::SUCCESS;
     }

@@ -9,10 +9,8 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
@@ -35,19 +33,8 @@ class ViewPedido extends ViewRecord
                 ->schema([Select::make('estado')->options(EstadoPedido::class)->required()->selectablePlaceholder(false)
                     ->helperText('Al cancelar o volver a "Iniciado", las existencias regresan. "Pagado" registra hoy el saldo que falte.')])
                 ->action(fn (array $data) => $this->cambiar($data['estado'] instanceof EstadoPedido ? $data['estado'] : EstadoPedido::from($data['estado']))),
-            Action::make('pago')->label('Registrar pago')->modalSubmitActionLabel('Guardar')->icon(Heroicon::OutlinedBanknotes)
-                ->visible(fn () => $this->record->estado !== EstadoPedido::Cancelado && $this->record->saldo() > 0 && ! $this->record->porConsultar())
-                ->fillForm(fn () => ['valor' => $this->record->saldo(), 'pagado_en' => today()])
-                ->schema([
-                    Campos::pesos('valor')->label('Valor recibido')->required()->minValue(1)->maxValue(fn () => $this->record->saldo())
-                        ->helperText('Viene el saldo completo. Cámbialo si es una cuota o un abono.'),
-                    DatePicker::make('pagado_en')->label('Fecha')->required()->maxDate(fn () => today()),
-                    Select::make('medio')->label('Medio de pago')->options(array_combine($m = ['Efectivo', 'Transferencia', 'Nequi', 'Daviplata', 'Tarjeta', 'Otro'], $m)),
-                    TextInput::make('nota')->maxLength(200),
-                ])
-                ->action(fn (array $data) => $this->intentar(
-                    fn () => $this->record->registrarPago((int) $data['valor'], $data['pagado_en'], $data['medio'] ?? null, $data['nota'] ?? null),
-                    'Pago registrado', 'No se registró el pago')),
+            PedidoResource::accionPago(),
+            PedidoResource::accionCobro(),
             Action::make('plan')->label('Plan de pagos')->modalSubmitActionLabel('Guardar')->icon(Heroicon::OutlinedCalendarDays)->color('gray')
                 ->visible(fn () => $this->record->estado->esEfectivo() && $this->record->saldo() > 0)
                 ->modalDescription(fn () => 'Reparte el saldo de '.pesos($this->record->saldo()).($this->record->cuotas->isNotEmpty() ? '. Reemplaza las fechas que ya tiene.' : '.'))

@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Cormorant+Garamond:ital,wght@1,400&family=Frank+Ruhl+Libre:wght@400&family=Jost:wght@300;400;500&display=swap">
 <link rel="stylesheet" href="{{ $archivo('estilos.css') }}">
 <style>:root{--tinta:{{ ajuste('color_tinta') }};--oro:{{ ajuste('color_oro') }};--oro-claro:{{ ajuste('color_oro_claro') }};--marfil:{{ ajuste('color_marfil') }};--arena:{{ ajuste('color_arena') }}}</style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body @isset($producto) data-producto="{{ $producto->id }}" @endisset>
 <a class="saltar" href="#contenido">Ir al contenido</a>
@@ -68,23 +69,38 @@
   </div>
   <div id="pedido-lleno" hidden>
     <ul id="lineas"></ul>
-    <form id="cupon-form" class="cupon">
-      <label for="cupon">Cupón</label>
-      <div><input id="cupon" name="cupon" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="boton linea-boton">Aplicar</button></div>
-      <p id="cupon-ok" role="status" hidden><span></span> <button type="button" id="cupon-quitar">Quitar</button></p>
-      <p id="cupon-error" class="error" role="alert" hidden></p>
-    </form>
     <dl class="cuentas" id="cuentas"></dl>
+    <details class="mas" id="cupon-caja"><summary>¿Tienes un cupón?</summary>
+      <form id="cupon-form" class="cupon">
+        <label for="cupon">Código</label>
+        <div><input id="cupon" name="cupon" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="boton linea-boton">Aplicar</button></div>
+        <p id="cupon-ok" role="status" hidden><span></span> <button type="button" id="cupon-quitar">Quitar</button></p>
+        <p id="cupon-error" class="error" role="alert" hidden></p>
+      </form>
+    </details>
     <form id="pedido-form">
-      <label>Nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
-      <label>Tu WhatsApp<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="25"></label>
-      <label>Ciudad<input name="ciudad" autocomplete="address-level2" required maxlength="80"></label>
-      <label>Nota <small>(opcional)</small><textarea name="nota" rows="2" maxlength="400" placeholder="Grabado, fecha, si es un regalo…"></textarea></label>
-      <label class="acepta"><input type="checkbox" name="acepta" value="1" required><span>Acepto el <a href="{{ route('privacidad') }}" target="_blank">tratamiento de mis datos</a> para gestionar este pedido.</span></label>
-      <button class="boton" id="enviar">Enviar pedido por WhatsApp</button>
+      <label>Tu nombre<input name="nombre" autocomplete="name" autocapitalize="words" enterkeyhint="next" required maxlength="80"></label>
+      <label>Tu WhatsApp<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="send" placeholder="300 123 4567" required maxlength="25"></label>
+      @if (ajuste('medios_pago'))
+      <fieldset class="pagar"><legend>¿Cómo quieres pagar?</legend><div class="valores">
+        @foreach (ajuste('medios_pago') as $m)<label><input type="radio" name="medio_pago" value="{{ $m['nombre'] }}" required><span>{{ $m['nombre'] }}</span></label>@endforeach
+      </div></fieldset>
+      @endif
+      <details class="mas" id="extras"><summary>Agregar ciudad o una nota</summary>
+        <label>Ciudad<input name="ciudad" autocomplete="address-level2" maxlength="80"></label>
+        <label>Nota<textarea name="nota" rows="2" maxlength="400" placeholder="Grabado, fecha, si es un regalo…"></textarea></label>
+      </details>
+      <input type="hidden" name="acepta" value="1">
+      <div class="enviar"><button class="boton" id="enviar">Pedir por WhatsApp</button>
+      <p>Al pulsar el botón aceptas el <a href="{{ route('privacidad') }}" target="_blank">tratamiento de tus datos</a> para gestionar este pedido. No pagas nada en esta página.</p></div>
     </form>
   </div>
 </dialog>
+@if (ajuste('whatsapp'))
+<a class="flotante" href="{{ $wa($mensajeWa ?? 'Hola, iago. Quiero información sobre sus joyas.') }}" target="_blank" rel="noopener" aria-label="Escribirnos por WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3A13 13 0 0 0 4.7 22.4L3 29l6.8-1.8A13 13 0 1 0 16 3Zm0 23.7c-2 0-3.9-.6-5.5-1.5l-.4-.2-4 1 1-3.9-.2-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.2-.5-.2-.7.1l-1 1.200c-.2.2-.4.3-.7.1a8.800 8.800 0 0 1-4.400-3.800c-.300-.600.300-.500.900-1.700.1-.2 0-.4 0-.6l-1-2.400c-.3-.600-.500-.5-.700-.5h-.600c-.2 0-.6 0-.9.400-.3.300-1.100 1.100-1.100 2.700s1.200 3.100 1.300 3.400c.200.200 2.300 3.500 5.600 4.900 2 .900 2.800.900 3.900.800.600-.1 1.900-.800 2.200-1.600.300-.700.300-1.400.200-1.500-.1-.2-.3-.3-.800-.500Z"/></svg>
+</a>
+@endif
 <noscript><p class="aviso">Activa JavaScript para armar tu pedido.</p></noscript>
 <script src="{{ $archivo('tienda.js') }}" defer></script>
 </body>

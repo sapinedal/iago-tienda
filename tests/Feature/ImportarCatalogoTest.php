@@ -81,6 +81,20 @@ class ImportarCatalogoTest extends TestCase
         $this->assertSame(0, Producto::count());
     }
 
+    public function test_solo_fotos_reemplaza_la_imagen_sin_tocar_el_resto(): void
+    {
+        $this->importar('Topos Bola;Topos;Original;;Oro 18k;;269.000;;a.jpg')->assertSuccessful();
+        $producto = Producto::sole();
+        $producto->update(['descripcion' => 'Cambiada en el panel']);
+        $ruta = $producto->fotos()->sole()->ruta;
+        Storage::disk('public')->put($ruta, 'vieja');
+
+        $this->artisan('tienda:importar', ['carpeta' => $this->carpeta, '--solo-fotos' => true])->assertSuccessful();
+
+        $this->assertNotSame('vieja', Storage::disk('public')->get($ruta));
+        $this->assertSame('Cambiada en el panel', $producto->fresh()->descripcion);
+    }
+
     public function test_no_revive_un_producto_borrado(): void
     {
         $this->importar('Topos Bola;Topos;;;;;269000;;')->assertSuccessful();

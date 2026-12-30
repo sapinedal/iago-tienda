@@ -36,12 +36,7 @@
   @endif
   <div class="rejilla">
     @foreach ($productos as $p)
-      @php($foto = $p->fotoPara($p->variantes->first()?->material))
-      <a class="pieza" href="{{ route('joya', $p->slug) }}">
-        <div class="foto">@if ($foto)<img src="{{ $foto->url() }}" alt="" loading="lazy">@endif</div>
-        <h3>{{ $p->nombre }}</h3>
-        <p>{{ $p->precioDesde() }}</p>
-      </a>
+      @include('tienda._pieza')
     @endforeach
   </div>
   @if ($productos->hasPages())
@@ -52,6 +47,8 @@
     </nav>
   @endif
 </section>
+
+@include('tienda._confianza')
 
 @if (ajuste('pasos_visible') && ajuste('pasos'))
 <section class="comprar">

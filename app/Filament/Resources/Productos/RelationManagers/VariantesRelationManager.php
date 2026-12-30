@@ -49,7 +49,7 @@ class VariantesRelationManager extends RelationManager
                     ->where('producto_id', $this->getOwnerRecord()->id)->where('opcion', trim((string) $get('opcion'))))
                 ->validationMessages(['unique' => 'Esa combinación ya existe.']),
             TextInput::make('opcion')->label($this->opcion())->maxLength(60),
-            Campos::costo()->helperText('No se publica. Al escribirlo se calcula el precio.'),
+            Campos::costo($this->getOwnerRecord())->helperText('No se publica. Al escribirlo se calcula el precio.'),
             Campos::pesos('precio')->helperText('Vacío muestra "Precio a consultar".'),
             Campos::pesos('precio_anterior')->label('Precio anterior')->gt('precio')->helperText('Aparece tachado. Úsalo solo si de verdad se vendió a ese precio.'),
             TextInput::make('existencias')->numeric()->integer()->minValue(0)->maxValue(99999)->helperText('Vacío: se hace por encargo, sin límite.'),
@@ -67,7 +67,7 @@ class VariantesRelationManager extends RelationManager
             }])
             ->updateStateUsing(function (Variante $record, mixed $state) use ($campo) {
                 $valor = filled($state) ? leerPesos((string) $state) : null;
-                $record->update([$campo => $valor] + ($campo === 'costo' && $valor !== null ? ['precio' => Precios::venta($valor)] : []));
+                $record->update([$campo => $valor] + ($campo === 'costo' && $valor !== null ? ['precio' => Precios::venta($valor, $this->getOwnerRecord()->ganancia())] : []));
 
                 return $record->$campo;
             });
@@ -91,7 +91,7 @@ class VariantesRelationManager extends RelationManager
                     ->schema([
                         Repeater::make('materiales')->minItems(1)->defaultItems(1)->columns(4)->addActionLabel('Agregar material')->schema([
                             TextInput::make('material')->required()->maxLength(60)->distinct()->datalist(['Oro 18k', 'Plata 925']),
-                            Campos::costo(),
+                            Campos::costo($this->getOwnerRecord()),
                             Campos::pesos('precio')->placeholder('A consultar'),
                             TextInput::make('existencias')->numeric()->integer()->minValue(0)->maxValue(99999)->placeholder('Sin límite'),
                         ]),

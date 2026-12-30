@@ -74,9 +74,24 @@ class AjustesTienda extends Page
                         Campos::pesos('envio_gratis_desde')->label('Envío gratis desde')->helperText('Vacío: no se ofrece.'),
                     ]),
                 ]),
+                Tab::make('Entrega y pago')->schema([
+                    Repeater::make('entregas')->label('Tiempos de entrega')->maxItems(8)->columns(2)->addActionLabel('Agregar zona')->defaultItems(0)->schema([
+                        $texto('zona', 'Zona', 60)->required(), $texto('tiempo', 'Tiempo', 80)->required(),
+                    ]),
+                    $texto('garantia_corta', 'Garantía, en pocas palabras', 60)->helperText('Vacío: no aparece. El aviso superior de la tienda, en Portada, también la menciona.'),
+                    $parrafo('garantia_texto', 'Garantía, explicada')->helperText('Di qué cubre y qué no. Escribe solo lo que puedas cumplir.'),
+                    Repeater::make('medios_pago')->label('Formas de pago')->maxItems(8)->columns(2)->addActionLabel('Agregar forma de pago')->defaultItems(0)
+                        ->helperText('El cliente elige una al hacer su pedido.')->schema([
+                            $texto('nombre', 'Nombre', 60)->required()->distinct(), $texto('detalle', 'Explicación', 120),
+                        ]),
+                    Repeater::make('bancos')->label('Bancos y billeteras')->maxItems(24)->columns(2)->addActionLabel('Agregar banco')->defaultItems(0)->collapsible()
+                        ->itemLabel(fn (array $state) => $state['nombre'] ?? null)->schema([
+                            $texto('nombre', 'Nombre', 40)->required(), Campos::imagen('logo', 'bancos', 400)->helperText('Sin logo aparece el nombre. Mejor un PNG horizontal.'),
+                        ]),
+                ]),
                 Tab::make('Precios')->schema([
-                    TextInput::make('ganancia_porcentaje')->label('Ganancia')->suffix('%')->numeric()->integer()->minValue(0)->maxValue(1000)->required()
-                        ->helperText('Se suma al costo. Al cambiarla, usa "Aplicar ganancia" en Productos para actualizar los precios.'),
+                    TextInput::make('ganancia_porcentaje')->label('Ganancia general')->suffix('%')->numeric()->integer()->minValue(0)->maxValue(1000)->required()
+                        ->helperText('Se suma al costo de las categorías que no tienen una propia. Al cambiarla, usa "Aplicar ganancia" en Productos para actualizar los precios.'),
                     Campos::pesos('tejido_valor')->label('Valor habitual del tejido')->helperText('Aparece en la calculadora y allí se puede cambiar.'),
                     Campos::pesos('precio_redondeo')->label('Redondear el precio hacia arriba a múltiplos de')->placeholder('Sin redondeo')
                         ->helperText('Con 1.000, un precio de 178.250 queda en 179.000.'),
@@ -85,6 +100,10 @@ class AjustesTienda extends Page
                     TextInput::make('recordatorio_correo')->label('Correo que recibe los avisos de pago')->email()->maxLength(190)->helperText('Vacío: no se envían.'),
                     TextInput::make('recordatorio_dias')->label('Días de anticipación')->numeric()->integer()->minValue(0)->maxValue(60)->required()
                         ->helperText('También se avisa el día del pago y cada semana mientras siga vencido.'),
+                ]),
+                Tab::make('Cobros')->schema([
+                    Textarea::make('mensaje_cobro')->label('Mensaje para cobrar un pago vencido')->required()->rows(6)->maxLength(1000)
+                        ->helperText('Se reemplazan: '.collect(MensajeWhatsApp::ETIQUETAS_COBRO)->map(fn ($e) => '{'.$e.'}')->implode(' ').'. {valor} es lo vencido y {saldo}, todo lo que debe.'),
                 ]),
                 Tab::make('Portada')->schema([
                     $texto('aviso', 'Aviso superior')->helperText('Franja sobre el menú. Vacío: no aparece.'),
@@ -106,6 +125,9 @@ class AjustesTienda extends Page
                         Toggle::make('medida_visible')->label('Mostrar'),
                         $texto('medida_titulo', 'Título', 80), $parrafo('medida_texto', 'Texto'),
                         $texto('medida_boton', 'Botón', 60), $parrafo('medida_mensaje', 'Mensaje que se escribe en WhatsApp', 300),
+                    ]),
+                    Section::make('Página de cada joya')->collapsible()->schema([
+                        $parrafo('cuidados_texto', 'Cuidados')->helperText('Vacío: no aparece.'),
                     ]),
                     Section::make('Historia')->collapsible()->schema([
                         Toggle::make('historia_visible')->label('Mostrar'),
@@ -129,8 +151,12 @@ class AjustesTienda extends Page
                     Campos::imagen('seo_imagen', 'marca', 1200)->label('Imagen al compartir la tienda')->helperText('Horizontal, 1200 × 630.'),
                 ]),
                 Tab::make('Privacidad')->schema([
+                    Section::make('Quién responde por los datos')->columns(2)->description('La ley pide publicar estos datos, además del correo y el WhatsApp. Lo que dejes vacío no aparece.')->schema([
+                        $texto('responsable_nombre', 'Nombre completo o razón social'), $texto('responsable_documento', 'Cédula o NIT', 40),
+                        $texto('responsable_direccion', 'Dirección y ciudad')->columnSpanFull(),
+                    ]),
                     Textarea::make('privacidad')->label('Política de tratamiento de datos')->required()->rows(18)->maxLength(20000)
-                        ->helperText('El cliente la acepta antes de enviar su pedido. Pide a un abogado que la revise.'),
+                        ->helperText('El cliente la acepta antes de enviar su pedido. Los títulos empiezan con ## y las listas con -.'),
                 ]),
             ]),
         ]);
@@ -158,7 +184,9 @@ class AjustesTienda extends Page
     {
         abort_unless(static::canAccess(), 403);
         $datos = $this->form->getState();
-        $datos['pasos'] = array_values($datos['pasos'] ?? []);
+        foreach (['pasos', 'entregas', 'medios_pago', 'bancos'] as $lista) {
+            $datos[$lista] = array_values($datos[$lista] ?? []);
+        }
         app(Ajustes::class)->guardar($datos);
         Notification::make()->success()->title('Ajustes guardados')->send();
     }

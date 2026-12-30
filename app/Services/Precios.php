@@ -41,11 +41,11 @@ class Precios
     public static function aplicarAlCatalogo(bool $preciosSonCostos): int
     {
         return DB::transaction(function () use ($preciosSonCostos) {
-            $variantes = Variante::query()->lockForUpdate()
+            $variantes = Variante::with(['producto' => fn ($q) => $q->withTrashed()->with('categoria')])->lockForUpdate()
                 ->where(fn ($q) => $q->whereNotNull('costo')->when($preciosSonCostos, fn ($q) => $q->orWhereNotNull('precio')))->get();
             foreach ($variantes as $v) {
                 $v->costo ??= $v->precio;
-                $v->precio = self::venta($v->costo);
+                $v->precio = self::venta($v->costo, $v->producto->ganancia());
                 if ($v->precio_anterior !== null && $v->precio_anterior <= $v->precio) {
                     $v->precio_anterior = null;
                 }

@@ -1,0 +1,59 @@
+/* Panel de iago: menú inferior del celular y calculadora. Los colores salen del tema de Filament. */
+:root{--p-fondo:#fff;--p-tarjeta:#fff;--p-texto:#1c1a17;--p-suave:#6b655c;--p-linea:#e5e1da;--p-marca:#8a6a38;--p-relleno:#f4f1eb}
+.dark{--p-fondo:#18181b;--p-tarjeta:#18181b;--p-texto:#f7f3ec;--p-suave:#a8a29a;--p-linea:#34343a;--p-marca:#d4b47c;--p-relleno:#27272a}
+.app-barra,.app-mas{display:none}
+@media(max-width:1023px){
+ .fi-topbar-open-sidebar-btn,.fi-topbar-close-sidebar-btn{display:none!important}
+ .fi-topbar-ctn{padding-top:env(safe-area-inset-top)}
+ .fi-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+ .app-barra{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--p-fondo);border-top:1px solid var(--p-linea)}
+ .app-barra a,.app-barra button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:50px;padding:5px 0;color:var(--p-suave);font-size:12px;font-weight:500;line-height:1.2;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+ .app-barra span{display:grid;place-items:center;height:26px}
+ .app-barra svg{width:25px;height:25px}
+ .app-barra [aria-current]{color:var(--p-marca)}
+ .app-barra .app-vender span{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:#8a6a38;color:#fff;box-shadow:0 0 0 5px var(--p-fondo)}
+ .app-mas[open]{display:block;position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:85dvh;margin:0;padding:0;border:0;border-radius:18px 18px 0 0;background:var(--p-fondo);color:var(--p-texto);overflow-y:auto;overscroll-behavior:contain}
+ .app-mas::backdrop{background:rgba(0,0,0,.55)}
+ .app-mas>div{padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+ .app-mas h2{margin:18px 4px 8px;font-size:14px;font-weight:500;color:var(--p-suave)}
+ .app-modulos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+ .app-modulos a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:86px;padding:10px 4px;border-radius:12px;background:var(--p-relleno);font-size:14px;text-align:center;line-height:1.2}
+ .app-modulos svg{width:26px;height:26px;color:var(--p-marca)}
+ .app-modulos [aria-current]{outline:2px solid var(--p-marca);outline-offset:-2px}
+ .app-cerrar{width:100%;min-height:48px;margin-top:16px;border:1px solid var(--p-linea);border-radius:12px;font-weight:500}
+ body:has(.app-mas[open]){overflow:hidden}
+}
+
+.calc{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:24px;align-items:start;color:var(--p-texto)}
+.calc-caja{background:var(--p-tarjeta);border:1px solid var(--p-linea);border-radius:12px;padding:8px 20px}
+.calc-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:12px 0;border-bottom:1px solid var(--p-linea)}
+.calc-fila:last-child{border:0}
+.calc-fila strong{display:block;line-height:1.3;font-weight:600}.calc-fila small,.calc-nota{font-size:14px;color:var(--p-suave)}
+.calc-pasos{display:flex;align-items:center;flex:none}
+.calc-pasos button{display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--p-linea);border-radius:50%;font-size:24px;line-height:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.calc-pasos button:active{background:var(--p-relleno)}.calc-pasos button:disabled{opacity:.35}
+.calc-pasos input{width:56px;height:46px;padding:0;border:0;background:none;text-align:center;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:inherit}
+.calc-pasos .ancho{width:92px}
+.calc-pasos input:focus-visible,.calc-pasos button:focus-visible,.calc-ganancias button:focus-visible,.app-barra :focus-visible{outline:2px solid var(--p-marca);outline-offset:1px}
+.calc-resultado{position:sticky;top:88px;padding:20px}
+.calc-resultado dl{display:grid;gap:8px;margin:0}
+.calc-resultado dl div{display:flex;justify-content:space-between;gap:12px}
+.calc-resultado dd{margin:0;font-variant-numeric:tabular-nums}
+.calc-total{margin-top:14px;padding-top:14px;border-top:1px solid var(--p-linea);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.calc-total b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.calc h2{margin:0 0 10px;font-weight:600}
+.calc-ganancias{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 14px}
+.calc-ganancias button{padding:9px 10px;border:1px solid var(--p-linea);border-radius:10px;text-align:left;line-height:1.35;touch-action:manipulation}
+.calc-ganancias button[aria-pressed=true]{border-color:var(--p-marca);box-shadow:inset 0 0 0 1px var(--p-marca)}
+.calc-ganancias span{display:block;font-size:14px;color:var(--p-suave);font-variant-numeric:tabular-nums}
+.calc-ganancias small{display:block;margin-top:2px;font-size:13px;color:var(--p-marca)}
+.calc-otra{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calc-otra input{width:84px;height:42px;border:1px solid var(--p-linea);border-radius:10px;background:none;text-align:center;font-size:16px;color:inherit}
+.calc-limpiar{margin-top:14px;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--p-suave)}
+.calc-fijo{display:none}
+@media(max-width:1023px){
+ .calc{grid-template-columns:minmax(0,1fr);gap:16px;padding-bottom:64px}
+ .calc-caja{padding:4px 14px}.calc-resultado{position:static;padding:16px 14px}
+ .calc-fijo{position:fixed;z-index:19;inset:auto 0 calc(68px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:10px 18px 16px;background:var(--p-fondo);border-top:1px solid var(--p-linea)}
+ .calc-fijo b{font-size:22px;font-variant-numeric:tabular-nums}
+}

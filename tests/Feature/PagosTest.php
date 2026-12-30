@@ -8,9 +8,12 @@ use App\Filament\Resources\Pedidos\Pages\ListPedidos;
 use App\Filament\Resources\Pedidos\Pages\ViewPedido;
 use App\Filament\Resources\Pedidos\RelationManagers\CuotasRelationManager;
 use App\Filament\Resources\Pedidos\RelationManagers\PagosRelationManager;
+use App\Filament\Widgets\Pagos\PagosRecibidos;
+use App\Filament\Widgets\Pagos\PorCobrar;
 use App\Mail\PagosProximos;
 use App\Models\Pedido;
 use App\Models\User;
+use App\Services\MensajeWhatsApp;
 use App\Support\Ajustes;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Mail;
@@ -120,6 +123,32 @@ class PagosTest extends TestCase
         $this->assertSame('2027-02-05', $p->fresh()->cuotas[0]->vence_en->toDateString());
     }
 
+    public function test_modulo_de_pagos_ordena_por_urgencia_y_registra_sin_abrir_el_pedido(): void
+    {
+        $sinFecha = $this->pedidoACredito(100000, ['forma_pago' => 'pendiente']);
+        $lejos = $this->pedidoACredito(600000, ['cuotas' => 2, 'primera_fecha' => today()->subDays(5)->toDateString()]);
+        $lejos->registrarPago(300000, today()->toDateString()); // la vencida ya está cubierta: ahora cuenta la siguiente
+        $vencido = $this->pedidoACredito(200000, ['cuotas' => 1, 'primera_fecha' => today()->subDay()->toDateString()]);
+        $this->pedidoACredito(900000)->cambiarEstado(EstadoPedido::Cancelado);
+        $this->actingAs($this->usuario('vendedor'));
+
+        $this->get('/admin/pagos')->assertOk()->assertSee('$600.000')->assertSee('$200.000');
+        Livewire::test(PorCobrar::class)->assertCanSeeTableRecords([$vencido, $lejos, $sinFecha], inOrder: true)->assertCountTableRecords(3)
+            ->callAction(TestAction::make('pago')->table($vencido), ['medio' => 'Nequi'])->assertHasNoFormErrors()->assertCountTableRecords(2);
+        $this->assertSame(EstadoPedido::Pagado, $vencido->fresh()->estado);
+        Livewire::test(PagosRecibidos::class)->filterTable('medio', 'Nequi')->assertCanSeeTableRecords($vencido->pagos)->assertCountTableRecords(1);
+    }
+
+    public function test_el_panel_trae_lo_necesario_para_usarse_como_app(): void
+    {
+        $this->get('/admin/login')->assertOk()->assertSee('apple-touch-icon')->assertDontSee('app-barra"', false);
+        $this->actingAs($this->usuario())->get('/admin')->assertSee('app-barra"', false)->assertSee('/admin/calculadora');
+        $manifiesto = json_decode(file_get_contents(public_path('tienda/panel.json')), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($manifiesto['icons'] as $icono) {
+            $this->assertFileExists(public_path($icono['src']));
+        }
+    }
+
     public function test_filtro_de_saldo_por_cobrar(): void
     {
         $debe = $this->pedidoACredito();
@@ -182,5 +211,23 @@ class PagosTest extends TestCase
         }
 
         $this->assertNull($p->cuotas()->sole()->recordada_en);
+    }
+
+    public function test_cobrar_por_whatsapp_lleva_solo_lo_vencido(): void
+    {
+        $this->travelTo('2027-03-01 10:00');
+        $p = $this->pedidoACredito(900000, ['telefono' => '300 123 4567']); // vencen el 31/01 y el 28/02; falta la de marzo
+        $p->registrarPago(100000, '2027-02-01');
+        $alDia = $this->pedidoACredito(900000, ['telefono' => '300 123 4567', 'primera_fecha' => '2027-03-01']);
+        $sinNumero = $this->pedidoACredito(900000);
+        $this->actingAs($this->usuario('vendedor'));
+
+        $this->assertSame([500000, 0], [$p->vencido(), $alDia->vencido()]);
+        $url = MensajeWhatsApp::url('573001234567', MensajeWhatsApp::cobro($p));
+        $this->assertStringContainsString('venció el 31/01/2027. El valor es $500.000.', rawurldecode($url));
+        Livewire::test(PorCobrar::class)
+            ->assertActionHasUrl(TestAction::make('cobrar')->table($p), $url)
+            ->assertActionHidden(TestAction::make('cobrar')->table($alDia))
+            ->assertActionDisabled(TestAction::make('cobrar')->table($sinNumero));
     }
 }

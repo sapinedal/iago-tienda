@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\AjustesTienda;
 use App\Models\Evento;
 use App\Support\Ajustes;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class TiendaTest extends TestCase
@@ -56,5 +58,38 @@ class TiendaTest extends TestCase
         $this->assertSame(2, Evento::count(), 'ni robots, ni piezas inexistentes, ni el equipo');
         $this->postJson('/eventos', ['tipo' => 'visita', 'producto_id' => null], self::NAVEGADOR)->assertNoContent();
         $this->assertSame(1, Evento::where('tipo', 'visita')->count(), 'la portada también cuenta');
+    }
+
+    public function test_la_joya_muestra_relacionadas_tallas_y_whatsapp(): void
+    {
+        app(Ajustes::class)->guardar(['whatsapp' => '573009998877']);
+        $anillo = $this->variante()->producto;
+        $otro = $this->variante()->producto;
+        $oculto = $this->variante()->producto;
+        $oculto->update(['visible' => false]);
+
+        $this->get("/joyas/{$anillo->slug}")->assertOk()->assertSee('¿Cuál es mi talla?')->assertSee($otro->nombre)->assertDontSee($oculto->nombre)
+            ->assertSee('class="flotante" href="https://wa.me/573009998877?text=', false)->assertDontSee('Garantía y cambios');
+        $this->get('/')->assertSee('class="flotante"', false);
+    }
+
+    public function test_la_politica_muestra_los_datos_del_responsable_y_omite_los_que_faltan(): void
+    {
+        app(Ajustes::class)->guardar(['responsable_nombre' => 'Joyas <b>Prueba</b>', 'correo' => 'datos@example.com']);
+
+        $this->get('/privacidad')->assertOk()->assertSee('Joyas &lt;b&gt;Prueba&lt;/b&gt;', false)->assertSee('datos@example.com')
+            ->assertSee('Ley 1581 de 2012')->assertDontSee('Documento o NIT')->assertDontSee('{correo}')->assertDontSee('BORRADOR');
+    }
+
+    public function test_entrega_garantia_y_pagos_se_cambian_desde_los_ajustes(): void
+    {
+        $this->actingAs($this->usuario());
+        Livewire::test(AjustesTienda::class)
+            ->set('data.entregas', ['a' => ['zona' => 'Envigado', 'tiempo' => 'El mismo día']])
+            ->set('data.medios_pago', ['a' => ['nombre' => 'Datáfono', 'detalle' => null]])
+            ->set('data.garantia_corta', null)
+            ->call('guardar')->assertHasNoFormErrors();
+
+        $this->get('/')->assertSee('Envigado')->assertSee('Datáfono')->assertDontSee('Contraentrega')->assertDontSee('<h2>Garantía</h2>', false);
     }
 }

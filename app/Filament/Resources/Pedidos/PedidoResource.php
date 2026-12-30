@@ -9,6 +9,7 @@ use App\Models\PedidoItem;
 use App\Models\Variante;
 use App\Services\MensajeWhatsApp;
 use Closure;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
@@ -18,6 +19,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -30,6 +32,8 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 class PedidoResource extends Resource
 {
@@ -108,6 +112,49 @@ class PedidoResource extends Resource
         ]);
     }
 
+    /** @return array<string, string> */
+    public static function medios(): array
+    {
+        $medios = ['Efectivo', 'Transferencia Bre-B', 'Transferencia', 'Nequi', 'Daviplata', 'Tarjeta', 'Otro'];
+
+        return array_combine($medios, $medios);
+    }
+
+    /** Sirve en la página del pedido y en cualquier tabla de pedidos. */
+    public static function accionPago(): Action
+    {
+        return Action::make('pago')->label('Registrar pago')->modalSubmitActionLabel('Guardar')->icon(Heroicon::OutlinedBanknotes)
+            ->visible(fn (Pedido $record) => $record->estado !== EstadoPedido::Cancelado && $record->saldo() > 0 && ! $record->porConsultar())
+            ->modalDescription(fn (Pedido $record) => "{$record->nombre}, pedido {$record->numero}")
+            ->fillForm(fn (Pedido $record) => ['valor' => $record->saldo(), 'pagado_en' => today()])
+            ->schema([
+                Campos::pesos('valor')->label('Valor recibido')->required()->minValue(1)->maxValue(fn (Pedido $record) => $record->saldo())
+                    ->helperText('Viene el saldo completo. Cámbialo si es una cuota o un abono.'),
+                DatePicker::make('pagado_en')->label('Fecha')->required()->maxDate(fn () => today()),
+                Select::make('medio')->label('Medio de pago')->options(self::medios()),
+                TextInput::make('nota')->maxLength(200),
+            ])
+            ->action(function (Pedido $record, array $data, Component $livewire) {
+                try {
+                    $record->registrarPago((int) $data['valor'], $data['pagado_en'], $data['medio'] ?? null, $data['nota'] ?? null);
+                    $livewire->dispatch('pagos-actualizados');
+                    Notification::make()->success()->title('Pago registrado')->send();
+                } catch (ValidationException $e) {
+                    Notification::make()->danger()->title('No se registró el pago')->body($e->getMessage())->persistent()->send();
+                }
+            });
+    }
+
+    /** Abre el chat del cliente con el cobro escrito; falta pulsar enviar. */
+    public static function accionCobro(): Action
+    {
+        return Action::make('cobrar')->label('Cobrar por WhatsApp')->icon(Heroicon::OutlinedChatBubbleLeftRight)->color('success')
+            ->visible(fn (Pedido $record) => $record->vencido() > 0)
+            ->disabled(fn (Pedido $record) => blank($record->telefono))
+            ->tooltip(fn (Pedido $record) => blank($record->telefono) ? 'Este pedido no tiene número de WhatsApp' : null)
+            ->url(fn (Pedido $record) => filled($record->telefono) ? MensajeWhatsApp::url($record->telefono, MensajeWhatsApp::cobro($record)) : null, true);
+    }
+
     /** Fechas en que se paga el saldo. */
     public static function plan(): array
     {
@@ -158,6 +205,7 @@ class PedidoResource extends Resource
                 TextEntry::make('telefono')->label('WhatsApp')->placeholder('Sin número')->formatStateUsing(fn ($state) => '+'.$state)
                     ->url(fn (Pedido $record) => $record->telefono ? 'https://wa.me/'.$record->telefono : null, true)->color('primary'),
                 TextEntry::make('ciudad')->placeholder('Sin ciudad'),
+                TextEntry::make('medio_pago')->label('Quiere pagar con')->placeholder('No eligió'),
                 TextEntry::make('nota')->placeholder('Sin nota'),
                 TextEntry::make('nota_interna')->label('Nota del equipo')->placeholder('Sin nota'),
                 TextEntry::make('origen')->label('Llegó desde')->formatStateUsing(fn ($state) => ucfirst($state)),
@@ -186,8 +234,7 @@ class PedidoResource extends Resource
             ->filters([
                 SelectFilter::make('estado')->options(EstadoPedido::class)->multiple(),
                 Filter::make('con_saldo')->label('Con saldo por cobrar')->toggle()
-                    ->query(fn (Builder $query) => $query->whereIn('estado', EstadoPedido::efectivos())
-                        ->whereRaw('pedidos.total > (select coalesce(sum(valor), 0) from pagos where pagos.pedido_id = pedidos.id)')),
+                    ->query(fn (Builder $query) => $query->porCobrar()),
                 Filter::make('fechas')->schema([DatePicker::make('desde'), DatePicker::make('hasta')])
                     ->query(fn (Builder $query, array $data) => $query
                         ->when($data['desde'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))

@@ -12,6 +12,7 @@ use App\Models\Variante;
 use App\Models\Video;
 use App\Policies\CatalogoPolicy;
 use App\Support\Ajustes;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Gate;
@@ -33,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         if ($proxies = config('app.proxies')) {
             TrustProxies::at($proxies === '*' ? '*' : explode(',', $proxies));
         }
+        Table::configureUsing(fn (Table $tabla) => $tabla->stackedOnMobile());
         Model::preventLazyLoading(! $this->app->isProduction());
         if ($this->app->isProduction()) {
             URL::forceScheme('https');
