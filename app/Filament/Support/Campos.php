@@ -2,11 +2,17 @@
 
 namespace App\Filament\Support;
 
+use App\Models\User;
+use App\Services\Precios;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\RawJs;
+use Filament\Tables\Columns\IconColumn;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class Campos
@@ -42,6 +48,17 @@ class Campos
             ->minValue(0)->maxValue(9999999999)->prefix('$')->suffix('COP');
     }
 
+    /** Costo que, al escribirlo, propone el precio de venta con la ganancia de los ajustes. */
+    public static function costo(): TextInput
+    {
+        return self::pesos('costo')->label('Costo')->live(onBlur: true)
+            ->afterStateUpdated(function (Set $set, mixed $state) {
+                if (($costo = leerPesos((string) $state)) !== null) {
+                    $set('precio', Precios::venta($costo));
+                }
+            });
+    }
+
     /** Solo imágenes de mapa de bits: un SVG subido podría traer código. */
     public static function imagen(string $campo, string $carpeta, int $ancho = 1600): FileUpload
     {
@@ -50,6 +67,20 @@ class Campos
             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(8192)
             ->automaticallyResizeImagesMode('contain')->automaticallyResizeImagesToWidth((string) $ancho)
             ->automaticallyResizeImagesToHeight((string) (int) ($ancho * 1.25))->automaticallyUpscaleImagesWhenResizing(false);
+    }
+
+    /** Ícono de sí o no que se cambia al presionarlo, sin entrar a editar. */
+    public static function icono(string $campo): IconColumn
+    {
+        return IconColumn::make($campo)->boolean()
+            ->tooltip(fn (Model $record) => self::puedeAlternar($record) ? ($record->$campo ? 'Presiona para desactivar' : 'Presiona para activar') : null)
+            ->action(Action::make("alternar_{$campo}")->authorize(fn (Model $record) => self::puedeAlternar($record))
+                ->action(fn (Model $record) => $record->update([$campo => ! $record->$campo])));
+    }
+
+    private static function puedeAlternar(Model $registro): bool
+    {
+        return Gate::allows($registro instanceof User ? 'desactivar' : 'update', $registro);
     }
 
     public static function video(string $campo, string $carpeta): FileUpload

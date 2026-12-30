@@ -3,8 +3,10 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Support\Campos;
+use App\Mail\PagosProximos;
 use App\Services\MensajeWhatsApp;
 use App\Support\Ajustes;
+use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -17,6 +19,9 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class AjustesTienda extends Page
 {
@@ -69,6 +74,18 @@ class AjustesTienda extends Page
                         Campos::pesos('envio_gratis_desde')->label('Envío gratis desde')->helperText('Vacío: no se ofrece.'),
                     ]),
                 ]),
+                Tab::make('Precios')->schema([
+                    TextInput::make('ganancia_porcentaje')->label('Ganancia')->suffix('%')->numeric()->integer()->minValue(0)->maxValue(1000)->required()
+                        ->helperText('Se suma al costo. Al cambiarla, usa "Aplicar ganancia" en Productos para actualizar los precios.'),
+                    Campos::pesos('tejido_valor')->label('Valor habitual del tejido')->helperText('Aparece en la calculadora y allí se puede cambiar.'),
+                    Campos::pesos('precio_redondeo')->label('Redondear el precio hacia arriba a múltiplos de')->placeholder('Sin redondeo')
+                        ->helperText('Con 1.000, un precio de 178.250 queda en 179.000.'),
+                ]),
+                Tab::make('Recordatorios')->schema([
+                    TextInput::make('recordatorio_correo')->label('Correo que recibe los avisos de pago')->email()->maxLength(190)->helperText('Vacío: no se envían.'),
+                    TextInput::make('recordatorio_dias')->label('Días de anticipación')->numeric()->integer()->minValue(0)->maxValue(60)->required()
+                        ->helperText('También se avisa el día del pago y cada semana mientras siga vencido.'),
+                ]),
                 Tab::make('Portada')->schema([
                     $texto('aviso', 'Aviso superior')->helperText('Franja sobre el menú. Vacío: no aparece.'),
                     $texto('portada_titulo', 'Título', 120)->required(),
@@ -117,6 +134,24 @@ class AjustesTienda extends Page
                 ]),
             ]),
         ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('probarCorreo')->label('Enviar correo de prueba')->icon(Heroicon::OutlinedEnvelope)->color('gray')
+                ->visible(fn () => filled(ajuste('recordatorio_correo')))
+                ->requiresConfirmation()->modalDescription(fn () => 'Se envía a '.ajuste('recordatorio_correo').', el correo guardado en Recordatorios.')
+                ->action(function () {
+                    try {
+                        Mail::to(ajuste('recordatorio_correo'))->send(new PagosProximos(collect()));
+                        Notification::make()->success()->title('Correo entregado al servidor de envío')->body('Si no llega en unos minutos, revisa el correo no deseado.')->send();
+                    } catch (TransportExceptionInterface $e) {
+                        report($e);
+                        Notification::make()->danger()->title('No se pudo enviar')->body(Str::limit($e->getMessage(), 300))->persistent()->send();
+                    }
+                }),
+        ];
     }
 
     public function guardar(): void

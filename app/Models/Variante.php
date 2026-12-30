@@ -11,7 +11,7 @@ class Variante extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['activa' => 'boolean', 'precio' => 'integer', 'precio_anterior' => 'integer', 'existencias' => 'integer'];
+    protected $casts = ['activa' => 'boolean', 'costo' => 'integer', 'precio' => 'integer', 'precio_anterior' => 'integer', 'existencias' => 'integer'];
 
     protected static function booted(): void
     {
@@ -21,6 +21,12 @@ class Variante extends Model
     public function producto(): BelongsTo
     {
         return $this->belongsTo(Producto::class);
+    }
+
+    /** "Talla: 7", como se guarda en el pedido. */
+    public function opcionConNombre(): string
+    {
+        return $this->opcion === '' ? '' : ($this->producto->nombre_opcion ?: 'Opción').': '.$this->opcion;
     }
 
     public function disponible(): bool

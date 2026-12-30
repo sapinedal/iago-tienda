@@ -36,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo(asset('tienda/img/logo-claro.svg'))
             ->brandLogoHeight('2.75rem')
             ->favicon(asset('tienda/img/icono.svg'))
-            ->navigationGroups(['Ventas', 'Catálogo', 'Configuración'])
+            ->navigationGroups(['Ventas', 'Catálogo', 'Precios', 'Configuración'])
             ->navigationItems([
                 NavigationItem::make('Ver la tienda')->url('/', shouldOpenInNewTab: true)->icon(Heroicon::OutlinedGlobeAlt)->group('Configuración')->sort(9),
             ])

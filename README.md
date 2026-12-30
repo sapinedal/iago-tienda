@@ -40,3 +40,9 @@ Usan la base `iago_pruebas`, que se borra en cada corrida:
 4. Copias de seguridad de la base y de `storage/app/public`.
 
 No ejecutes `db:seed` en producción: carga las piezas de ejemplo.
+
+### Recordatorios de pago
+
+Los avisos salen por el correo configurado en las variables `MAIL_*` del `.env` y llegan a la dirección puesta en Ajustes → Recordatorios. Necesitan esta línea en el cron del servidor (`/etc/cron.d/tienda-iago`), con la ruta real del proyecto:
+
+    * * * * * www-data cd /ruta/del/proyecto && php8.5 artisan schedule:run >> /dev/null 2>&1

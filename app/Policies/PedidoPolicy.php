@@ -5,7 +5,7 @@ namespace App\Policies;
 use App\Models\Pedido;
 use App\Models\User;
 
-/** Los pedidos nacen en la tienda. El equipo los gestiona; solo se borran cancelados y por la administración. */
+/** Los pedidos nacen en la tienda o los registra el equipo, que los gestiona; solo se borran cancelados y por la administración. */
 class PedidoPolicy
 {
     public function viewAny(User $u): bool
@@ -20,7 +20,7 @@ class PedidoPolicy
 
     public function create(User $u): bool
     {
-        return false;
+        return true;
     }
 
     public function update(User $u, Pedido $p): bool

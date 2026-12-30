@@ -5,21 +5,27 @@ namespace Tests\Feature;
 use App\Enums\EstadoPedido;
 use App\Filament\Pages\AjustesTienda;
 use App\Filament\Resources\Categorias\Pages\ManageCategorias;
+use App\Filament\Resources\Colecciones\Pages\ManageColecciones;
 use App\Filament\Resources\Cupones\Pages\CreateCupon;
 use App\Filament\Resources\Cupones\Pages\EditCupon;
+use App\Filament\Resources\Cupones\Pages\ListCupones;
+use App\Filament\Resources\Pedidos\Pages\CreatePedido;
 use App\Filament\Resources\Pedidos\Pages\ListPedidos;
 use App\Filament\Resources\Pedidos\Pages\ViewPedido;
 use App\Filament\Resources\Productos\Pages\CreateProducto;
 use App\Filament\Resources\Productos\Pages\EditProducto;
+use App\Filament\Resources\Productos\Pages\ListProductos;
 use App\Filament\Resources\Productos\RelationManagers\FotosRelationManager;
 use App\Filament\Resources\Productos\RelationManagers\VariantesRelationManager;
 use App\Filament\Resources\Usuarios\Pages\CreateUsuario;
+use App\Filament\Resources\Usuarios\Pages\ListUsuarios;
 use App\Filament\Widgets\Cifras;
 use App\Filament\Widgets\ClicsPorDia;
 use App\Filament\Widgets\JoyasMasVistas;
 use App\Filament\Widgets\Origenes;
 use App\Filament\Widgets\RendimientoCupones;
 use App\Models\Categoria;
+use App\Models\Coleccion;
 use App\Models\Cupon;
 use App\Models\Evento;
 use App\Models\Pedido;
@@ -120,6 +126,34 @@ class PanelTest extends TestCase
         $this->assertSame(20000, Cupon::sole()->valor);
     }
 
+    public function test_los_iconos_de_las_tablas_guardan_y_respetan_los_permisos(): void
+    {
+        $producto = $this->variante()->producto;
+        $producto->update(['visible' => false]);
+        $cupon = Cupon::create(['codigo' => 'MAMA10', 'tipo' => 'porcentaje', 'valor' => 10]);
+        $admin = $this->usuario();
+        $casos = [
+            [ListProductos::class, 'visible', $producto], [ListProductos::class, 'destacado', $producto],
+            [ManageCategorias::class, 'visible', $producto->categoria], [ManageColecciones::class, 'visible', Coleccion::create(['nombre' => 'Raíz', 'slug' => 'raiz'])],
+            [ListCupones::class, 'activo', $cupon], [ListUsuarios::class, 'activo', User::factory()->create(['rol' => 'vendedor', 'activo' => true])],
+        ];
+        $icono = fn (string $columna, $registro) => TestAction::make("alternar_{$columna}")->table($registro);
+
+        $vendedor = User::factory()->create(['rol' => 'vendedor', 'activo' => true]);
+        foreach ($casos as [$pagina, $columna, $registro]) {
+            $antes = $registro->fresh()->$columna;
+            if ($pagina !== ListUsuarios::class) {
+                $this->actingAs($vendedor);
+                Livewire::test($pagina)->assertActionHidden($icono($columna, $registro));
+            }
+            $this->actingAs($admin);
+            Livewire::test($pagina)->callAction($icono($columna, $registro));
+            $this->assertSame(! $antes, $registro->fresh()->$columna, "No se guardó {$columna} en {$pagina}");
+        }
+
+        Livewire::test(ListUsuarios::class)->assertActionHidden($icono('activo', $admin));
+    }
+
     public function test_cupones_desde_el_panel(): void
     {
         $this->actingAs($this->usuario());
@@ -131,6 +165,53 @@ class PanelTest extends TestCase
         Livewire::test(CreateCupon::class)->fillForm(['codigo' => 'ENVIO', 'tipo' => 'envio'])->call('create')->assertHasNoFormErrors();
         Livewire::test(EditCupon::class, ['record' => Cupon::firstWhere('codigo', 'MAMA10')->id])->fillForm(['valor' => 20, 'productos' => [$v->producto_id]])->call('save')->assertHasNoFormErrors();
         $this->postJson('/carrito', ['items' => [['variante_id' => $v->id, 'cantidad' => 1]], 'cupon' => 'MAMA10'])->assertJsonPath('total_numero', 160000);
+    }
+
+    private function pedidoManual(array $items, array $extra = [])
+    {
+        $prueba = Livewire::test(CreatePedido::class)->fillForm($extra + ['nombre' => 'Laura', 'estado' => 'pagado', 'origen' => 'en persona', 'envio' => 0]);
+
+        return $prueba->set('data.items', $items)->call('create');
+    }
+
+    public function test_pedido_manual_suma_como_venta_y_resta_existencias(): void
+    {
+        $v = $this->variante(100000, 3);
+        $v->producto->update(['visible' => false]);
+        $this->actingAs($this->usuario('vendedor'));
+
+        $this->pedidoManual([
+            'a' => ['variante_id' => $v->id, 'precio' => '90.000', 'cantidad' => 2],
+            'b' => ['variante_id' => null, 'nombre' => 'Dije a medida', 'material' => 'Oro 18k', 'precio' => '1.250.000', 'cantidad' => 1],
+        ], ['created_at' => now()->subDays(2)->format('Y-m-d H:i'), 'telefono' => '300 123 4567'])->assertHasNoFormErrors();
+
+        $p = Pedido::with('items')->sole();
+        $this->assertSame([1430000, EstadoPedido::Pagado, '573001234567', now()->subDays(2)->toDateString()], [$p->total, $p->estado, $p->telefono, $p->created_at->toDateString()]);
+        $this->assertSame(['Talla: 7', ''], $p->items->pluck('opcion')->all());
+        $this->assertSame(1, $v->fresh()->existencias);
+        $this->get("/admin/pedidos/{$p->id}")->assertOk()->assertSee('Dije a medida');
+    }
+
+    public function test_pedido_manual_sin_existencias_no_guarda_nada(): void
+    {
+        $v = $this->variante(100000, 1);
+        $this->actingAs($this->usuario());
+
+        $this->pedidoManual(['a' => ['variante_id' => $v->id, 'precio' => '100.000', 'cantidad' => 2]])->assertHasErrors(['data.estado']);
+
+        $this->assertSame([0, 1], [Pedido::count(), $v->fresh()->existencias]);
+    }
+
+    public function test_pedido_manual_acepta_un_cliente_sin_telefono_ni_ciudad(): void
+    {
+        $this->actingAs($this->usuario());
+
+        $this->pedidoManual(['a' => ['variante_id' => null, 'nombre' => 'Cadena', 'precio' => '500.000', 'cantidad' => 1]])->assertHasNoFormErrors();
+        $this->pedidoManual(['a' => ['variante_id' => null, 'nombre' => '', 'precio' => '', 'cantidad' => 1]])->assertHasFormErrors(['items.a.nombre', 'items.a.precio']);
+
+        $p = Pedido::sole();
+        $this->assertNull($p->telefono);
+        $this->get("/admin/pedidos/{$p->id}")->assertOk()->assertSee('Sin número');
     }
 
     public function test_gestion_del_pedido(): void

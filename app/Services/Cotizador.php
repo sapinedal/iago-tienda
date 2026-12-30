@@ -83,7 +83,7 @@ class Cotizador
                 'producto' => $v->producto,
                 'nombre' => $v->producto->nombre,
                 'material' => $v->material,
-                'opcion' => $v->opcion === '' ? '' : trim(($v->producto->nombre_opcion ?: 'Opción').': '.$v->opcion),
+                'opcion' => $v->opcionConNombre(),
                 'precio' => $v->precio,
                 'cantidad' => $cantidad,
                 'maximo' => $maximo,

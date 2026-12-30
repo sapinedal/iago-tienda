@@ -26,6 +26,12 @@ class UserPolicy
         return $u->esAdmin();
     }
 
+    /** Nadie se quita a sí mismo el acceso. */
+    public function desactivar(User $u, User $otro): bool
+    {
+        return $u->esAdmin() && ! $u->is($otro);
+    }
+
     public function delete(User $u, User $otro): bool
     {
         return $u->esAdmin() && ! $u->is($otro);

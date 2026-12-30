@@ -55,6 +55,13 @@ return [
     'envio_valor' => null,
     'envio_gratis_desde' => null,
 
+    'ganancia_porcentaje' => 15,
+    'precio_redondeo' => null,
+    'tejido_valor' => null,
+
+    'recordatorio_correo' => '',
+    'recordatorio_dias' => 3,
+
     'mensaje_pedido' => <<<'TXT'
         Hola, iago. Quiero hacer el pedido {numero}:
 

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Productos\RelationManagers;
 
 use App\Filament\Support\Campos;
 use App\Models\Variante;
+use App\Services\Precios;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -48,6 +49,7 @@ class VariantesRelationManager extends RelationManager
                     ->where('producto_id', $this->getOwnerRecord()->id)->where('opcion', trim((string) $get('opcion'))))
                 ->validationMessages(['unique' => 'Esa combinación ya existe.']),
             TextInput::make('opcion')->label($this->opcion())->maxLength(60),
+            Campos::costo()->helperText('No se publica. Al escribirlo se calcula el precio.'),
             Campos::pesos('precio')->helperText('Vacío muestra "Precio a consultar".'),
             Campos::pesos('precio_anterior')->label('Precio anterior')->gt('precio')->helperText('Aparece tachado. Úsalo solo si de verdad se vendió a ese precio.'),
             TextInput::make('existencias')->numeric()->integer()->minValue(0)->maxValue(99999)->helperText('Vacío: se hace por encargo, sin límite.'),
@@ -55,33 +57,41 @@ class VariantesRelationManager extends RelationManager
         ]);
     }
 
+    private function columnaPesos(string $campo, string $titulo): TextInputColumn
+    {
+        return TextInputColumn::make($campo)->authorize()->label($titulo)->prefix('$')->inputMode('numeric')->mask(Campos::mascaraPesos())
+            ->rules(['nullable', function (string $attribute, mixed $value, Closure $fail) {
+                if (leerPesos((string) $value) === null) {
+                    $fail('Escribe un valor en pesos, sin decimales. Ejemplo: 440.000.');
+                }
+            }])
+            ->updateStateUsing(function (Variante $record, mixed $state) use ($campo) {
+                $valor = filled($state) ? leerPesos((string) $state) : null;
+                $record->update([$campo => $valor] + ($campo === 'costo' && $valor !== null ? ['precio' => Precios::venta($valor)] : []));
+
+                return $record->$campo;
+            });
+    }
+
     public function table(Table $table): Table
     {
         return $table
-            ->description('Precio y existencias se editan aquí mismo, en la tabla.')
+            ->description('Costo, precio y existencias se editan aquí mismo, en la tabla.')
             ->reorderable('orden')->defaultSort('orden')->paginated(false)
             ->columns([
                 TextColumn::make('material'),
                 TextColumn::make('opcion')->label($this->opcion())->placeholder('—'),
-                TextInputColumn::make('precio')->label('Precio (COP)')->prefix('$')->inputMode('numeric')->mask(Campos::mascaraPesos())->placeholder('A consultar')
-                    ->rules(['nullable', function (string $attribute, mixed $value, Closure $fail) {
-                        if (leerPesos((string) $value) === null) {
-                            $fail('Escribe un precio en pesos, sin decimales. Ejemplo: 440.000.');
-                        }
-                    }])
-                    ->updateStateUsing(function (Variante $record, mixed $state) {
-                        $record->update(['precio' => filled($state) ? leerPesos((string) $state) : null]);
-
-                        return $record->precio;
-                    }),
-                TextInputColumn::make('existencias')->type('number')->rules(['nullable', 'integer', 'min:0', 'max:99999'])->placeholder('Sin límite'),
-                ToggleColumn::make('activa'),
+                $this->columnaPesos('costo', 'Costo (COP)')->placeholder('—')->tooltip('Solo lo ves tú. Al cambiarlo se recalcula el precio.'),
+                $this->columnaPesos('precio', 'Precio (COP)')->placeholder('A consultar'),
+                TextInputColumn::make('existencias')->authorize()->type('number')->rules(['nullable', 'integer', 'min:0', 'max:99999'])->placeholder('Sin límite'),
+                ToggleColumn::make('activa')->authorize(),
             ])
             ->headerActions([
                 Action::make('generar')->label('Crear varias a la vez')->icon(Heroicon::OutlinedSquaresPlus)
                     ->schema([
-                        Repeater::make('materiales')->minItems(1)->defaultItems(1)->columns(3)->addActionLabel('Agregar material')->schema([
+                        Repeater::make('materiales')->minItems(1)->defaultItems(1)->columns(4)->addActionLabel('Agregar material')->schema([
                             TextInput::make('material')->required()->maxLength(60)->distinct()->datalist(['Oro 18k', 'Plata 925']),
+                            Campos::costo(),
                             Campos::pesos('precio')->placeholder('A consultar'),
                             TextInput::make('existencias')->numeric()->integer()->minValue(0)->maxValue(99999)->placeholder('Sin límite'),
                         ]),
@@ -96,7 +106,7 @@ class VariantesRelationManager extends RelationManager
                             foreach ($data['opciones'] ?: [''] as $opcion) {
                                 $v = $dueno->variantes()->firstOrCreate(
                                     ['material' => trim($m['material']), 'opcion' => trim($opcion)],
-                                    ['precio' => $m['precio'], 'existencias' => $m['existencias'], 'orden' => ++$orden],
+                                    ['costo' => $m['costo'] ?? null, 'precio' => $m['precio'], 'existencias' => $m['existencias'], 'orden' => ++$orden],
                                 );
                                 $nuevas += (int) $v->wasRecentlyCreated;
                             }

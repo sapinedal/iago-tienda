@@ -16,7 +16,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -88,7 +87,7 @@ class CuponResource extends Resource
                 TextColumn::make('beneficio')->state(fn (Cupon $record) => $record->resumen()),
                 TextColumn::make('usos_count')->label('Usos')->counts('usos')->formatStateUsing(fn ($state, Cupon $record) => $state.($record->limite_usos ? ' de '.$record->limite_usos : '')),
                 TextColumn::make('vence_en')->label('Vence')->dateTime('d/m/Y H:i')->placeholder('No vence')->color(fn (Cupon $record) => $record->vence_en?->isPast() ? 'danger' : null),
-                IconColumn::make('activo')->boolean(),
+                Campos::icono('activo'),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
     }

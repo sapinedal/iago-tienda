@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Categoria;
 use App\Models\Coleccion;
+use App\Models\Componente;
 use App\Models\Cupon;
 use App\Models\Foto;
 use App\Models\Producto;
@@ -26,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ([Categoria::class, Coleccion::class, Producto::class, Foto::class, Video::class, Variante::class, Cupon::class] as $modelo) {
+        foreach ([Categoria::class, Coleccion::class, Producto::class, Foto::class, Video::class, Variante::class, Cupon::class, Componente::class] as $modelo) {
             Gate::policy($modelo, CatalogoPolicy::class);
         }
         if ($proxies = config('app.proxies')) {

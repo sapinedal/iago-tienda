@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Producto;
+use App\Models\Variante;
+use App\Services\Precios;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -59,6 +61,15 @@ class ImportarCatalogoTest extends TestCase
         $variante = $producto->variantes->sole();
         $this->assertSame(['Oro 18k', 280000, 4], [$variante->material, $variante->precio, $variante->existencias]);
         $this->assertCount(1, $producto->fotos);
+    }
+
+    public function test_no_reemplaza_un_precio_calculado_con_la_ganancia(): void
+    {
+        $this->importar('Topos Bola;Topos;;;Oro 18k;;269.000;;')->assertSuccessful();
+        Precios::aplicarAlCatalogo(true);
+        $this->importar('Topos Bola;Topos;;;Oro 18k;;269.000;;')->assertSuccessful();
+
+        $this->assertSame([269000, 309350], [Variante::sole()->costo, Variante::sole()->precio]);
     }
 
     public function test_un_error_en_cualquier_fila_no_importa_nada(): void

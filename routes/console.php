@@ -1,8 +1,6 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Cada hora y no una vez al día: si el correo falla, se reintenta. Lo ya avisado no se repite.
+Schedule::command('pagos:recordar')->hourly()->between('8:00', '20:00')->withoutOverlapping();

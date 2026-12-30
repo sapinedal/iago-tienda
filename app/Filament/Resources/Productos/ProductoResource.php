@@ -15,7 +15,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -71,8 +70,8 @@ class ProductoResource extends Resource
                 TextColumn::make('nombre')->searchable()->description(fn (Producto $record) => $record->categoria->nombre),
                 TextColumn::make('precio')->state(fn (Producto $record) => $record->variantes->isEmpty() ? 'Sin precios' : $record->precioDesde()),
                 TextColumn::make('clics')->counts(['eventos as clics' => fn ($q) => $q->where('tipo', 'clic')])->sortable()->numeric(),
-                IconColumn::make('destacado')->boolean(),
-                IconColumn::make('visible')->boolean(),
+                Campos::icono('destacado'),
+                Campos::icono('visible'),
             ])
             ->filters([
                 SelectFilter::make('categoria_id')->label('Categoría')->relationship('categoria', 'nombre'),

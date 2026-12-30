@@ -73,7 +73,7 @@ class PedidoController extends Controller
                     'cupon_id' => $c['cupon']?->id, 'cupon_codigo' => $c['cupon']?->codigo,
                     'origen' => EventoController::origen($d['origen'] ?? null), 'acepto_datos_en' => now(),
                 ]);
-                $p->update(['numero' => ajuste('prefijo_pedido').'-'.str_pad((string) $p->id, 4, '0', STR_PAD_LEFT)]);
+                $p->numerar();
                 $p->items()->createMany($c['lineas']->map(fn ($l) => [
                     'producto_id' => $l['producto']->id, 'variante_id' => $l['variante_id'], 'nombre' => $l['nombre'],
                     'material' => $l['material'], 'opcion' => $l['opcion'], 'precio' => $l['precio'], 'cantidad' => $l['cantidad'],

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Usuarios;
 
+use App\Filament\Support\Campos;
 use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -11,7 +12,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Validation\Rules\Password;
@@ -54,7 +54,7 @@ class UsuarioResource extends Resource
             ->columns([
                 TextColumn::make('name')->label('Nombre')->searchable()->description(fn (User $record) => $record->email),
                 TextColumn::make('rol')->badge()->formatStateUsing(fn ($state) => self::ROLES[$state] ?? $state),
-                IconColumn::make('activo')->boolean(),
+                Campos::icono('activo'),
             ])
             ->recordActions([EditAction::make(), DeleteAction::make()]);
     }

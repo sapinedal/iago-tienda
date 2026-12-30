@@ -136,6 +136,9 @@ class ImportarCatalogo extends Command
             if (! $variante->exists) {
                 $variante->orden = (int) $producto->variantes()->max('orden') + 1;
             }
+            if ($variante->costo !== null) {
+                unset($datos['precio']); // su precio ya se calcula con el costo y la ganancia
+            }
             $variante->fill($datos)->save();
             foreach ($this->fotos($f) as $foto) {
                 $ruta = "productos/{$slug}/{$foto}";
