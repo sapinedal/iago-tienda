@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\Categoria;
+use App\Models\Coleccion;
+use App\Models\Cupon;
+use App\Models\Foto;
+use App\Models\Producto;
+use App\Models\Variante;
+use App\Policies\CatalogoPolicy;
+use App\Support\Ajustes;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->scoped(Ajustes::class);
+    }
+
+    public function boot(): void
+    {
+        foreach ([Categoria::class, Coleccion::class, Producto::class, Foto::class, Variante::class, Cupon::class] as $modelo) {
+            Gate::policy($modelo, CatalogoPolicy::class);
+        }
+        if ($proxies = config('app.proxies')) {
+            TrustProxies::at($proxies === '*' ? '*' : explode(',', $proxies));
+        }
+        Model::preventLazyLoading(! $this->app->isProduction());
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+    }
+}

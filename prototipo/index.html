@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iago · Joyas hechas a mano</title>
+<meta name="description" content="Joyas hechas a mano, pensadas para heredarse. Elige tus piezas y haz tu pedido por WhatsApp.">
+<meta name="theme-color" content="#1C1A17">
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Cormorant+Garamond:ital,wght@1,400&family=Frank+Ruhl+Libre:wght@400&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<a class="saltar" href="#piezas">Ir a las piezas</a>
+<p class="aviso" id="aviso" hidden></p>
+
+<header class="cabecera">
+  <nav aria-label="Principal"><a href="#piezas">Piezas</a><a href="#medida">A tu medida</a><a href="#historia">Historia</a></nav>
+  <a class="marca" href="#inicio" aria-label="iago, inicio"><img src="img/logo.svg" alt="" width="730" height="460"></a>
+  <button class="abrir-pedido" type="button" data-abrir-pedido>Tu pedido <span id="contador" aria-live="polite">0</span></button>
+</header>
+
+<main id="inicio">
+  <section class="portada">
+    <div class="portada-texto">
+      <h1>Lo más pequeño es lo que más brilla.</h1>
+      <p>Joyas hechas a mano, pensadas para heredarse.</p>
+      <a class="boton claro" href="#piezas">Ver las piezas</a>
+    </div>
+    <img class="portada-joya" src="img/colgante-estrella-oro.svg" alt="" width="800" height="1000">
+    <div class="hilo" aria-hidden="true"><svg viewBox="0 0 240 240"><path d="M120 20C136 104 136 104 220 120C136 136 136 136 120 220C104 136 104 136 20 120C104 104 104 104 120 20Z"/></svg></div>
+  </section>
+
+  <section class="piezas" id="piezas">
+    <div class="piezas-cab">
+      <h2>Las piezas</h2>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo de joya"></div>
+    </div>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+
+  <section class="comprar" aria-labelledby="t-comprar">
+    <h2 id="t-comprar">Cómo pedir</h2>
+    <ol>
+      <li><h3>Elige</h3><p>Escoge tus piezas con su material y su talla.</p></li>
+      <li><h3>Envía</h3><p>Tu pedido se escribe solo en WhatsApp. Tú pulsas enviar.</p></li>
+      <li><h3>Confirma</h3><p>Acordamos contigo la talla, el pago y la entrega.</p></li>
+    </ol>
+  </section>
+
+  <section class="medida" id="medida">
+    <div>
+      <h2>Una pieza solo tuya</h2>
+      <p>Diseñamos joyas a medida, en una atención personal y sin prisa. Cuéntanos la idea, la fecha o la persona, y empezamos por ahí.</p>
+      <a class="boton claro" id="cta-medida" target="_blank" rel="noopener">Contar mi idea por WhatsApp</a>
+    </div>
+    <img src="img/sello.svg" alt="Sello de iago" width="420" height="420" loading="lazy">
+  </section>
+
+  <section class="historia" id="historia">
+    <p class="yod" lang="he" dir="rtl" aria-hidden="true">י</p>
+    <div>
+      <h2>Un nombre con raíz</h2>
+      <p>El destello sobre nuestra i nace de la yod, la letra más pequeña del hebreo y la primera de Ya’akov, el nombre hebreo de Thiago.</p>
+      <p class="frase">Una raíz antigua para joyas que se heredan.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <img src="img/logo-claro.svg" alt="iago" width="730" height="460" loading="lazy">
+  <p><a id="pie-wa" target="_blank" rel="noopener">WhatsApp</a><a id="pie-ig" target="_blank" rel="noopener">Instagram</a></p>
+</footer>
+
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-nombre">
+  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <div class="ficha-foto"><img id="ficha-foto" alt=""></div>
+  <form id="ficha-form" class="ficha-datos">
+    <h2 id="ficha-nombre"></h2>
+    <p class="precio" id="ficha-precio" aria-live="polite"></p>
+    <p id="ficha-desc"></p>
+    <div id="ficha-opciones"></div>
+    <button class="boton" id="ficha-agregar">Agregar al pedido</button>
+  </form>
+</dialog>
+
+<dialog class="pedido" id="pedido" aria-labelledby="t-pedido">
+  <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+  <h2 id="t-pedido">Tu pedido</h2>
+  <div id="pedido-vacio"><p>Todavía no has elegido ninguna pieza.</p><button class="boton" type="button" data-cerrar>Ver las piezas</button></div>
+  <form id="pedido-form">
+    <ul id="lineas"></ul>
+    <p class="total"><span>Total</span><strong id="total"></strong></p>
+    <p class="nota-total">El envío se acuerda por WhatsApp.</p>
+    <label>Nombre<input name="nombre" autocomplete="name" required maxlength="80"></label>
+    <label>Ciudad<input name="ciudad" autocomplete="address-level2" required maxlength="80"></label>
+    <label>Nota <small>(opcional)</small><textarea name="nota" rows="2" maxlength="400" placeholder="Grabado, fecha, si es un regalo…"></textarea></label>
+    <button class="boton">Enviar pedido por WhatsApp</button>
+    <div id="enviado" role="status" hidden><p>Abrimos WhatsApp con tu pedido escrito. Pulsa enviar allí para que nos llegue.</p><p><a id="reabrir" target="_blank" rel="noopener">Abrir WhatsApp de nuevo</a><button type="button" id="vaciar">Vaciar pedido</button></p></div>
+  </form>
+</dialog>
+
+<noscript><p class="aviso">Activa JavaScript para ver las piezas.</p></noscript>
+<script src="productos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

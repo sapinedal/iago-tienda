@@ -1,0 +1,143 @@
+:root{--tinta:#1C1A17;--oro:#B08D57;--oro-claro:#D4B47C;--oro-texto:#7A5C30;--marfil:#F7F3EC;--arena:#EDE5D8;--gris:#4A453E;--linea:#C9BFAE;
+--titulo:'Bodoni Moda',Georgia,serif;--frase:'Cormorant Garamond',Georgia,serif;--texto:Jost,Arial,sans-serif;--lado:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--marfil);color:var(--tinta);font:400 17px/1.55 var(--texto)}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+h2,h3{font-family:var(--titulo);font-weight:400;line-height:1.12;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px)}
+a{color:inherit;text-underline-offset:4px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+.saltar{position:absolute;left:-999px}.saltar:focus{left:12px;top:12px;z-index:9;background:var(--tinta);color:var(--marfil);padding:10px 16px}
+.aviso{background:var(--arena);padding:8px var(--lado);text-align:center;font-size:15px;color:var(--gris)}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 28px;border:1px solid var(--tinta);background:var(--tinta);color:var(--marfil);text-decoration:none;transition:background .2s,color .2s}
+.boton:hover{background:transparent;color:var(--tinta)}
+.boton.claro{background:var(--oro-claro);border-color:var(--oro-claro);color:var(--tinta)}
+.boton.claro:hover{background:transparent;color:var(--oro-claro)}
+.boton:disabled{background:var(--arena);border-color:var(--linea);color:var(--gris);cursor:default}
+
+.cabecera{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:72px;padding:6px var(--lado);background:var(--marfil);border-bottom:1px solid var(--linea)}
+.cabecera nav{display:flex;gap:26px}
+.cabecera nav a{text-decoration:none;padding:10px 0}.cabecera nav a:hover{color:var(--oro-texto)}
+.marca img{width:84px;max-height:60px;object-fit:contain}
+.abrir-pedido{justify-self:end;background:none;border:0;padding:10px 0;min-height:44px;white-space:nowrap}
+.abrir-pedido span{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:6px;padding:0 6px;border-radius:13px;background:var(--tinta);color:var(--marfil);font-size:14px;font-variant-numeric:tabular-nums}
+
+.portada{position:relative;overflow:hidden;background:var(--tinta);color:var(--marfil);display:grid;grid-template-columns:1.15fr 1fr;min-height:min(640px,calc(100svh - 72px));padding:0 var(--lado)}
+.portada-texto{align-self:center;padding:64px 0 110px;position:relative;z-index:1}
+.portada h1{font:italic 400 clamp(46px,7vw,92px)/1.02 var(--frase);max-width:9.5em;text-wrap:balance}
+.portada p{margin:24px 0 34px;font-size:19px;font-weight:300;color:#CFC6B8}
+.portada-joya{align-self:start;object-fit:contain;justify-self:center;height:min(640px,calc(100svh - 72px));width:auto;max-width:none}
+.hilo{position:absolute;left:0;bottom:56px;width:calc(var(--lado) + 220px);height:1px;background:var(--oro)}
+.hilo svg{position:absolute;right:-12px;top:-12px;width:25px;fill:var(--oro-claro)}
+
+.piezas{padding:clamp(56px,8vw,104px) var(--lado)}
+.piezas-cab{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:end;margin-bottom:36px}
+.filtros{display:flex;flex-wrap:wrap;gap:4px 24px}
+.filtros a,.filtros span{text-decoration:none;display:inline-flex;align-items:center;background:none;border:0;border-bottom:1px solid transparent;padding:10px 0;min-height:44px;color:var(--gris)}
+.filtros a[aria-current]{border-color:var(--oro);color:var(--tinta)}
+.rejilla{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(14px,2vw,28px)}
+.pieza{text-decoration:none;display:block}
+.foto{background:radial-gradient(circle at 50% 42%,#FBF9F4 0%,#E3D7C3 78%);overflow:hidden}
+.foto{aspect-ratio:4/5}
+.foto img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pieza:hover img{transform:scale(1.04)}
+.pieza h3{font-size:clamp(20px,2vw,26px);margin:16px 0 4px}
+.pieza p{color:var(--gris)}
+
+.comprar{background:var(--arena);padding:clamp(52px,7vw,88px) var(--lado);display:grid;grid-template-columns:1fr 2.6fr;gap:32px 48px}
+.comprar ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:p}
+.comprar li{counter-increment:p;border-top:1px solid var(--oro);padding-top:18px}
+.comprar li::before{content:counter(p,upper-roman) ".";font:italic 26px/1 var(--frase);color:var(--oro-texto)}
+.comprar h3{font-size:25px;margin:10px 0 6px}.comprar li p{color:var(--gris)}
+
+.medida{background:var(--tinta);color:var(--marfil);padding:clamp(60px,8vw,112px) var(--lado);display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:center}
+.medida p{max-width:34em;margin:20px 0 32px;color:#CFC6B8;font-weight:300;font-size:19px}
+.medida img{justify-self:center;width:min(300px,70%);background:var(--marfil);border-radius:50%}
+
+.historia{padding:clamp(60px,8vw,112px) var(--lado);display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:center}
+.yod{font:400 clamp(220px,30vw,400px)/.8 'Frank Ruhl Libre',Georgia,serif;color:var(--oro);text-align:center}
+.historia div p{max-width:32em;margin-top:20px;color:var(--gris);font-size:19px}
+.historia div .frase{font:italic 30px/1.25 var(--frase);color:var(--tinta)}
+
+.pie{background:var(--tinta);color:var(--marfil);padding:48px var(--lado);display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
+.pie img{width:110px}.pie p{display:flex;flex-wrap:wrap;gap:4px 28px}.pie a{padding:10px 0}
+
+dialog{border:0;padding:0;background:var(--marfil);color:var(--tinta);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(28,26,23,.62)}
+body:has(dialog[open]){overflow:hidden}
+.cerrar{position:absolute;right:10px;top:10px;z-index:2;width:46px;height:46px;border:0;background:none;font-size:30px;font-weight:300;line-height:1}
+fieldset{border:0;margin:24px 0 0;padding:0}legend{padding:0;margin-bottom:10px}
+.valores{display:flex;flex-wrap:wrap;gap:8px}
+.valores label{position:relative;display:block}
+.valores input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.valores span{display:grid;place-items:center;min-width:46px;min-height:46px;padding:4px 14px;border:1px solid var(--linea)}
+.valores input:checked+span{border-color:var(--tinta);background:var(--tinta);color:var(--marfil)}
+.valores input:focus-visible+span{outline:2px solid var(--oro);outline-offset:2px}
+
+
+.pedido{position:fixed;margin:0 0 0 auto;width:min(460px,100vw);max-width:none;height:100dvh;max-height:none;padding:26px clamp(20px,4vw,32px) 32px;overflow-y:auto}
+.pedido h2{font-size:34px;margin-bottom:22px;padding-right:44px}
+#pedido-vacio .boton{margin-top:20px}
+#lineas{list-style:none}
+.linea{display:grid;grid-template-columns:76px 1fr auto;gap:4px 16px;padding:16px 0;border-top:1px solid var(--linea)}
+.linea .foto{grid-row:span 2;align-self:start}
+.linea h3{font-size:20px}.linea small{display:block;margin:5px 0 8px;font:400 15px/1.35 var(--texto);color:var(--gris)}
+.linea .valor{font-variant-numeric:tabular-nums;text-align:right}
+.cantidad{grid-column:2/4;display:flex;align-items:center}
+.cantidad button{width:44px;height:44px;border:1px solid var(--linea);background:none}
+.cantidad output{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.cantidad .quitar{width:auto;border:0;margin-left:auto;text-decoration:underline;text-underline-offset:4px;color:var(--gris)}
+.pedido label{display:block;margin-bottom:14px}
+.pedido input,.pedido textarea{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1px solid #8F8470;border-radius:0;background:#FBF9F4;resize:vertical}
+.pedido form .boton{width:100%;margin-top:6px}
+
+.pedido input[type=checkbox]{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--tinta)}
+.pedido .acepta{display:flex;gap:12px;margin:18px 0}
+.linea h3 a{text-decoration:none}
+.cupon{border-top:1px solid var(--tinta);padding:16px 0}
+.cupon label{margin:0}.cupon div{display:flex;gap:8px;margin-top:4px}.cupon div input{margin:0;text-transform:uppercase}
+.pedido .cupon .boton{width:auto;margin:0;min-height:48px;padding:8px 20px;background:none;color:var(--tinta)}
+.pedido .cupon .boton:hover{background:var(--tinta);color:var(--marfil)}
+.cupon p{margin-top:10px}.cupon p button{background:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:4px;color:var(--gris)}
+.error{color:#8C2F1B}#pedido-error{background:#F6E3DC;padding:12px 14px;margin-bottom:16px}
+.cuentas{margin:0 0 24px;border-top:1px solid var(--linea);padding-top:14px}
+.cuentas div{display:flex;justify-content:space-between;gap:20px;padding:3px 0}
+.cuentas dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.cuentas .total{font-size:21px;padding-top:10px}.cuentas .total dd{font-weight:500}
+#pedido-listo .boton,#pedido-vacio .boton{margin-top:20px}
+.ocupado{opacity:.55;pointer-events:none}
+
+.joya{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,80px);padding:clamp(24px,4vw,56px) var(--lado) clamp(56px,8vw,104px);max-width:1320px;margin:auto}
+.galeria .foto{aspect-ratio:4/5;max-height:calc(100svh - 130px);width:100%}
+.miniaturas{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.miniaturas button{width:72px;padding:0;border:1px solid transparent;background:none}.miniaturas button[aria-pressed=true]{border-color:var(--tinta)}
+.joya-datos{align-self:start;position:sticky;top:110px}
+.joya-datos h1,.texto h1{font:400 clamp(34px,4.4vw,54px)/1.1 var(--titulo);text-wrap:balance}
+.migas{font-size:15px;color:var(--gris);margin-bottom:18px}
+.precio{font-size:23px;margin:10px 0 16px;font-variant-numeric:tabular-nums}.precio s{color:var(--gris);font-size:18px;margin-left:8px}
+.descripcion{color:var(--gris);max-width:36em}
+.valores input:disabled{cursor:default}.valores input:disabled+span{color:#8F8470;text-decoration:line-through;border-style:dashed}
+.quedan{min-height:1.6em;margin-top:16px;color:var(--oro-texto)}
+#agregar{width:100%;max-width:420px;margin-top:6px}
+.texto{max-width:44em;margin:auto;padding:clamp(48px,7vw,88px) var(--lado)}.texto p{margin:24px 0;color:var(--gris)}
+.paginas{display:flex;justify-content:center;gap:28px;margin-top:48px}
+@media(max-width:760px){
+ .joya{grid-template-columns:minmax(0,1fr);padding-top:0}.galeria{margin:0 calc(var(--lado)*-1)}.galeria .foto{aspect-ratio:1/1}.miniaturas{padding:0 var(--lado)}
+ .joya-datos{position:static}#agregar{max-width:none}
+ .cabecera{grid-template-columns:auto 1fr;min-height:64px}.cabecera nav{display:none}.marca img{width:72px}
+ .portada{grid-template-columns:1fr;min-height:0}
+ .portada-joya{grid-row:1;height:330px;margin-bottom:-24px}
+ .portada-texto{padding:0 0 104px}
+ .rejilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}
+ .comprar,.comprar ol,.medida,.historia{grid-template-columns:1fr}
+ .historia{gap:0}.yod{text-align:left}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hilo{animation:hilo 1.3s cubic-bezier(.2,.7,.2,1) both}@keyframes hilo{from{width:0}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
