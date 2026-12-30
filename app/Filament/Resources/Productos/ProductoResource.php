@@ -69,8 +69,8 @@ class ProductoResource extends Resource
                 ImageColumn::make('foto')->label('')->state(fn (Producto $record) => $record->fotoPara($record->variantes->first()?->material)?->url())->imageHeight(56),
                 TextColumn::make('nombre')->searchable()->description(fn (Producto $record) => $record->categoria->nombre),
                 TextColumn::make('precio')->state(fn (Producto $record) => $record->variantes->isEmpty() ? 'Sin precios' : $record->precioDesde()),
-                TextColumn::make('clics')->counts(['eventos as clics' => fn ($q) => $q->where('tipo', 'clic')])->sortable()->numeric(),
-                Campos::icono('destacado'),
+                TextColumn::make('clics')->counts(['eventos as clics' => fn ($q) => $q->where('tipo', 'clic')])->sortable()->numeric()->visibleFrom('md'),
+                Campos::icono('destacado')->visibleFrom('md'),
                 Campos::icono('visible'),
             ])
             ->filters([

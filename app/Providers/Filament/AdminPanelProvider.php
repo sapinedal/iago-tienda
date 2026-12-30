@@ -42,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
                 'danger' => Color::hex('#B3392F'),
             ])
             ->sidebarWidth('104px')
+            ->breadcrumbs(false)
             ->collapsibleNavigationGroups(false)
             ->font('Jost')
             ->defaultThemeMode(ThemeMode::Light)
@@ -55,7 +56,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.app-head'))
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('carga', [
                 'logo' => asset('tienda/img/logo.svg'), 'logoOscuro' => asset('tienda/img/logo-claro.svg'),
-                'enlaces' => '.fi-sidebar a, .app-barra a, .app-mas a',
             ]))
             ->renderHook(PanelsRenderHook::SIDEBAR_NAV_START, fn () => view('filament.app-marca'))
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('filament.app-menu'))

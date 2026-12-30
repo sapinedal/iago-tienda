@@ -9,6 +9,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\On;
 
 class CuotasRelationManager extends RelationManager
@@ -16,6 +17,12 @@ class CuotasRelationManager extends RelationManager
     protected static string $relationship = 'cuotas';
 
     protected static ?string $title = 'Fechas de pago';
+
+    /** Sin nada que mostrar no ocupa espacio en el pedido. */
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return $ownerRecord->cuotas->isNotEmpty() && parent::canViewForRecord($ownerRecord, $pageClass);
+    }
 
     #[On('pagos-actualizados')]
     public function actualizar(): void
@@ -30,9 +37,8 @@ class CuotasRelationManager extends RelationManager
         return $table
             ->paginated(false)->emptyStateHeading('Sin fechas de pago')->emptyStateDescription('Usa "Plan de pagos" para poner una fecha o varias cuotas.')
             ->columns([
-                TextColumn::make('numero')->label('Cuota'),
-                TextColumn::make('vence_en')->label('Fecha de pago')->date('d/m/Y')
-                    ->color(fn (Cuota $record) => $falta($record) > 0 && $record->vence_en->lt(today()) ? 'danger' : null),
+                TextColumn::make('numero')->label('Cuota')->formatStateUsing(fn ($state) => 'Cuota '.$state)
+                    ->description(fn (Cuota $record) => $record->vence_en->format('d/m/Y')),
                 TextColumn::make('valor')->formatStateUsing(fn ($state) => pesos($state)),
                 TextColumn::make('situacion')->label('Situación')->badge()
                     ->state(fn (Cuota $record) => match (true) {

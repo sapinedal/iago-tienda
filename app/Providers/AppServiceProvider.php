@@ -12,6 +12,7 @@ use App\Models\Variante;
 use App\Models\Video;
 use App\Policies\CatalogoPolicy;
 use App\Support\Ajustes;
+use Filament\Actions\Action;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -36,7 +37,8 @@ class AppServiceProvider extends ServiceProvider
             TrustProxies::at($proxies === '*' ? '*' : explode(',', $proxies));
         }
         Password::defaults(fn () => Password::min(10));
-        Table::configureUsing(fn (Table $tabla) => $tabla->stackedOnMobile());
+        Table::configureUsing(fn (Table $tabla) => $tabla->stackedOnMobile()
+            ->filtersTriggerAction(fn (Action $action) => $action->extraAttributes(fn () => ['class' => $tabla->isFiltered() ? '' : 'sin-filtros'])));
         Model::preventLazyLoading(! $this->app->isProduction());
         if ($this->app->isProduction()) {
             URL::forceScheme('https');

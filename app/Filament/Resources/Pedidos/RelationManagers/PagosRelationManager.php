@@ -8,6 +8,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\On;
 
 class PagosRelationManager extends RelationManager
@@ -15,6 +16,12 @@ class PagosRelationManager extends RelationManager
     protected static string $relationship = 'pagos';
 
     protected static ?string $title = 'Pagos recibidos';
+
+    /** Sin nada que mostrar no ocupa espacio en el pedido. */
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return $ownerRecord->pagos->isNotEmpty() && parent::canViewForRecord($ownerRecord, $pageClass);
+    }
 
     #[On('pagos-actualizados')]
     public function actualizar(): void

@@ -51,6 +51,20 @@ class PagosTest extends TestCase
         $this->get("/admin/pedidos/{$p->id}")->assertOk()->assertSee('31/01/2027');
     }
 
+    public function test_el_pedido_muestra_primero_lo_que_falta_y_no_llena_la_pantalla_de_datos_vacios(): void
+    {
+        $this->actingAs($this->usuario());
+        $credito = $this->pedidoACredito(900000);
+        $this->get("/admin/pedidos/{$credito->id}")->assertOk()
+            ->assertSeeInOrder(['Por cobrar', '$900.000', 'Total', $credito->nombre])
+            ->assertDontSee('Pagos recibidos')->assertDontSee('Nota del cliente')->assertDontSee('Quiere pagar con');
+
+        $credito->registrarPago(900000, today()->toDateString());
+        $credito->update(['nota' => 'Entregar en la tarde']);
+        $this->get("/admin/pedidos/{$credito->id}")->assertOk()->assertSee('Fechas de pago')->assertSee('Pagos recibidos')->assertSee('Nota del cliente')
+            ->assertSee('Entregar en la tarde')->assertDontSee('Por cobrar');
+    }
+
     public function test_los_abonos_cubren_las_cuotas_en_orden_y_el_ultimo_deja_el_pedido_pagado(): void
     {
         $p = $this->pedidoACredito(900000);

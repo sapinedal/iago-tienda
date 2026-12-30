@@ -5,19 +5,16 @@ namespace App\Filament\Resources\Pedidos;
 use App\Enums\EstadoPedido;
 use App\Filament\Support\Campos;
 use App\Models\Pedido;
-use App\Models\PedidoItem;
 use App\Models\Variante;
 use App\Services\MensajeWhatsApp;
 use Closure;
 use Filament\Actions\Action;
-use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -148,10 +145,10 @@ class PedidoResource extends Resource
     /** Abre el chat del cliente con el cobro escrito; falta pulsar enviar. */
     public static function accionCobro(): Action
     {
-        return Action::make('cobrar')->label('Cobrar por WhatsApp')->icon(Heroicon::OutlinedChatBubbleLeftRight)->color('success')
+        return Action::make('cobrar')->label('Cobrar')->icon(Heroicon::OutlinedChatBubbleLeftRight)->color('gray')
             ->visible(fn (Pedido $record) => $record->vencido() > 0)
             ->disabled(fn (Pedido $record) => blank($record->telefono))
-            ->tooltip(fn (Pedido $record) => blank($record->telefono) ? 'Este pedido no tiene número de WhatsApp' : null)
+            ->tooltip(fn (Pedido $record) => blank($record->telefono) ? 'Este pedido no tiene número de WhatsApp' : 'Abre WhatsApp con el mensaje escrito')
             ->url(fn (Pedido $record) => filled($record->telefono) ? MensajeWhatsApp::url($record->telefono, MensajeWhatsApp::cobro($record)) : null, true);
     }
 
@@ -178,57 +175,19 @@ class PedidoResource extends Resource
             ])->filter()->implode(' · ')])->all());
     }
 
-    public static function infolist(Schema $schema): Schema
-    {
-        return $schema->columns(3)->components([
-            Section::make('Piezas')->columnSpan(2)->schema([
-                RepeatableEntry::make('items')->hiddenLabel()->columns(4)->schema([
-                    TextEntry::make('nombre')->hiddenLabel()->columnSpan(2)->helperText(fn (PedidoItem $record) => $record->detalle()),
-                    TextEntry::make('cantidad')->hiddenLabel()->formatStateUsing(fn ($state, PedidoItem $record) => $state.' × '.pesos($record->precio)),
-                    TextEntry::make('valor')->hiddenLabel()->state(fn (PedidoItem $record) => $record->precio === null ? 'A consultar' : pesos($record->precio * $record->cantidad)),
-                ]),
-                TextEntry::make('subtotal')->inlineLabel()->formatStateUsing(fn ($state) => pesos($state)),
-                TextEntry::make('descuento')->inlineLabel()->visible(fn (Pedido $record) => filled($record->cupon_codigo))
-                    ->state(fn (Pedido $record) => ($record->descuento ? '-'.pesos($record->descuento) : 'Envío gratis').' con '.$record->cupon_codigo),
-                TextEntry::make('envio')->label('Envío')->inlineLabel()->state(fn (Pedido $record) => $record->envio_gratis ? 'Gratis' : ($record->envio === null ? 'Por acordar' : pesos($record->envio))),
-                TextEntry::make('total')->inlineLabel()->weight('bold')->size('lg')
-                    ->formatStateUsing(fn ($state, Pedido $record) => pesos($state).($record->porConsultar() ? ' + piezas a consultar' : '')),
-                TextEntry::make('pagado')->inlineLabel()->state(fn (Pedido $record) => pesos($record->pagado())),
-                TextEntry::make('saldo')->inlineLabel()->weight('bold')->state(fn (Pedido $record) => pesos($record->saldo()))
-                    ->color(fn (Pedido $record) => $record->saldo() > 0 ? 'warning' : 'success'),
-                TextEntry::make('proximo_pago')->label('Próxima fecha de pago')->inlineLabel()->placeholder('Sin fecha')
-                    ->state(fn (Pedido $record) => $record->proximaCuota()?->vence_en->format('d/m/Y')),
-            ]),
-            Section::make('Cliente')->columnSpan(1)->schema([
-                TextEntry::make('estado')->badge(),
-                TextEntry::make('nombre'),
-                TextEntry::make('telefono')->label('WhatsApp')->placeholder('Sin número')->formatStateUsing(fn ($state) => '+'.$state)
-                    ->url(fn (Pedido $record) => $record->telefono ? 'https://wa.me/'.$record->telefono : null, true)->color('primary'),
-                TextEntry::make('ciudad')->placeholder('Sin ciudad'),
-                TextEntry::make('medio_pago')->label('Quiere pagar con')->placeholder('No eligió'),
-                TextEntry::make('nota')->placeholder('Sin nota'),
-                TextEntry::make('nota_interna')->label('Nota del equipo')->placeholder('Sin nota'),
-                TextEntry::make('origen')->label('Llegó desde')->formatStateUsing(fn ($state) => ucfirst($state)),
-                TextEntry::make('created_at')->label('Fecha')->dateTime('d/m/Y H:i'),
-            ]),
-        ]);
-    }
-
     public static function table(Table $table): Table
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['items', 'pagos', 'cuotas']))
             ->defaultSort('id', 'desc')
             ->columns([
-                TextColumn::make('numero')->label('Pedido')->searchable()->weight('bold'),
-                TextColumn::make('created_at')->label('Fecha')->dateTime('d/m/Y H:i')->sortable(),
-                TextColumn::make('nombre')->label('Cliente')->searchable(['nombre', 'telefono'])->description(fn (Pedido $record) => $record->ciudad),
-                TextColumn::make('total')->sortable()->formatStateUsing(fn ($state, Pedido $record) => pesos($state).($record->porConsultar() ? ' + por consultar' : '')),
-                TextColumn::make('saldo')->state(fn (Pedido $record) => $record->estado->esEfectivo() ? ($record->saldo() ? pesos($record->saldo()) : 'Pagado') : null)->placeholder('—'),
-                TextColumn::make('proximo_pago')->label('Próximo pago')->placeholder('—')
-                    ->state(fn (Pedido $record) => $record->proximaCuota()?->vence_en->format('d/m/Y'))
-                    ->color(fn (Pedido $record) => $record->proximaCuota()?->vence_en->lt(today()) ? 'danger' : null),
-                TextColumn::make('cupon_codigo')->label('Cupón')->placeholder('—')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('nombre')->label('Cliente')->searchable(['nombre', 'telefono', 'numero', 'cupon_codigo'])->weight('medium')
+                    ->description(fn (Pedido $record) => $record->numero.' · '.$record->created_at->format('d/m/Y')),
+                TextColumn::make('total')->formatStateUsing(fn ($state, Pedido $record) => pesos($state).($record->porConsultar() ? ' + por consultar' : '')),
+                TextColumn::make('saldo')->label('Por cobrar')->placeholder('—')
+                    ->state(fn (Pedido $record) => $record->estado->esEfectivo() && $record->saldo() ? pesos($record->saldo()) : null)
+                    ->color(fn (Pedido $record) => $record->vencido() > 0 ? 'danger' : null)
+                    ->description(fn (Pedido $record) => $record->proximaCuota()?->vence_en->format('d/m/Y')),
                 TextColumn::make('estado')->badge(),
             ])
             ->filters([
@@ -239,8 +198,7 @@ class PedidoResource extends Resource
                     ->query(fn (Builder $query, array $data) => $query
                         ->when($data['desde'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
                         ->when($data['hasta'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))),
-            ])
-            ->recordActions([ViewAction::make()]);
+            ]);
     }
 
     public static function getRelations(): array
