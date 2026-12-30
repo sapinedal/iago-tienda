@@ -93,6 +93,33 @@ class PanelTest extends TestCase
         $this->get('/joyas/anillo-raiz')->assertOk()->assertSee('$950.000');
     }
 
+    /** set() deja el valor tal como llega del navegador, con los puntos. */
+    public function test_los_precios_con_separador_de_miles_se_guardan_completos(): void
+    {
+        $this->actingAs($this->usuario());
+        $v = $this->variante(100000);
+        $tabla = fn () => Livewire::test(VariantesRelationManager::class, ['ownerRecord' => $v->producto, 'pageClass' => EditProducto::class]);
+        $editar = fn (string $precio, string $anterior) => $tabla()->mountAction(TestAction::make('edit')->table($v))
+            ->set('mountedActions.0.data.precio', $precio)->set('mountedActions.0.data.precio_anterior', $anterior)->callMountedAction();
+
+        $editar('1.433.600', '1.500.000')->assertHasNoFormErrors();
+        $this->assertSame([1433600, 1500000], [$v->fresh()->precio, $v->fresh()->precio_anterior]);
+        $editar('900.000', '95.000')->assertHasFormErrors(['precio_anterior']);
+
+        $tabla()->call('updateTableColumnState', 'precio', (string) $v->id, '440.000');
+        $this->assertSame(440000, $v->fresh()->precio);
+        $tabla()->call('updateTableColumnState', 'precio', (string) $v->id, '44.00');
+        $this->assertSame(440000, $v->fresh()->precio);
+        $tabla()->call('updateTableColumnState', 'precio', (string) $v->id, '');
+        $this->assertNull($v->fresh()->precio);
+
+        Livewire::test(AjustesTienda::class)->set('data.envio_valor', '12.000')->call('guardar')->assertHasNoFormErrors();
+        $this->assertSame(12000, app(Ajustes::class)->get('envio_valor'));
+
+        Livewire::test(CreateCupon::class)->fillForm(['codigo' => 'FIJO', 'tipo' => 'valor'])->set('data.valor', '20.000')->call('create')->assertHasNoFormErrors();
+        $this->assertSame(20000, Cupon::sole()->valor);
+    }
+
     public function test_cupones_desde_el_panel(): void
     {
         $this->actingAs($this->usuario());

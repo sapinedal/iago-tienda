@@ -6,6 +6,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Support\RawJs;
 use Illuminate\Support\Str;
 
 class Campos
@@ -27,9 +28,18 @@ class Campos
         ];
     }
 
+    /** Separa los miles mientras se escribe. */
+    public static function mascaraPesos(): RawJs
+    {
+        return RawJs::make("\$money(\$input, ',', '.', 0)");
+    }
+
+    /** Pesos colombianos: se escriben y se ven como 440.000, y se guardan como 440000. */
     public static function pesos(string $campo): TextInput
     {
-        return TextInput::make($campo)->numeric()->integer()->minValue(0)->maxValue(9999999999)->prefix('$');
+        return TextInput::make($campo)->numeric()->integer()->type('text')->inputMode('numeric')
+            ->mask(self::mascaraPesos())->stripCharacters('.')
+            ->minValue(0)->maxValue(9999999999)->prefix('$')->suffix('COP');
     }
 
     /** Solo imágenes de mapa de bits: un SVG subido podría traer código. */

@@ -49,11 +49,11 @@ class CuponResource extends Resource
                     ->unique(ignoreRecord: true)->placeholder('MAMA10'),
                 TextInput::make('descripcion')->label('Nota para el equipo')->maxLength(160)->placeholder('Campaña del Día de la Madre'),
                 Select::make('tipo')->options(TipoCupon::class)->required()->live()->default(TipoCupon::Porcentaje->value),
-                TextInput::make('valor')->numeric()->integer()->minValue(1)->required()
+                Campos::pesos('valor')->minValue(1)->required()
                     ->visible(fn (Get $get) => self::tipo($get) !== TipoCupon::Envio)
                     ->maxValue(fn (Get $get) => self::tipo($get) === TipoCupon::Porcentaje ? 100 : 9999999999)
                     ->prefix(fn (Get $get) => self::tipo($get) === TipoCupon::Valor ? '$' : null)
-                    ->suffix(fn (Get $get) => self::tipo($get) === TipoCupon::Porcentaje ? '%' : null),
+                    ->suffix(fn (Get $get) => self::tipo($get) === TipoCupon::Porcentaje ? '%' : 'COP'),
                 Campos::pesos('descuento_maximo')->label('Descuento máximo')->minValue(1)->visible(fn (Get $get) => self::tipo($get) === TipoCupon::Porcentaje),
                 Toggle::make('activo')->default(true),
             ]),

@@ -88,7 +88,7 @@ class ImportarCatalogo extends Command
             if (max(mb_strlen($f['material']), mb_strlen($f['opcion'])) > 60 || mb_strlen($f['nombre_opcion']) > 40) {
                 $mal('material, opción o nombre de la opción muy largos');
             }
-            if ($f['precio'] !== '' && $this->pesos($f['precio']) === null) {
+            if ($f['precio'] !== '' && leerPesos($f['precio']) === null) {
                 $mal("precio no válido: {$f['precio']}");
             }
             if ($f['existencias'] !== '' && ! preg_match('/^\d{1,6}$/', $f['existencias'])) {
@@ -126,7 +126,7 @@ class ImportarCatalogo extends Command
             + array_filter(['descripcion' => $primera['descripcion'], 'nombre_opcion' => $primera['nombre_opcion']], filled(...)))->save();
 
         foreach ($filas as $f) {
-            $datos = array_filter(['precio' => $this->pesos($f['precio']), 'existencias' => $f['existencias']], filled(...));
+            $datos = array_filter(['precio' => leerPesos($f['precio']), 'existencias' => $f['existencias']], filled(...));
             $variante = $producto->variantes()->firstOrNew(['material' => $f['material'] ?: self::SIN_MATERIAL, 'opcion' => $f['opcion']]);
             if (! $variante->exists && $f['material'] !== '') {
                 // Al confirmar el material se conservan el precio y las existencias puestos en el panel.
@@ -151,13 +151,5 @@ class ImportarCatalogo extends Command
     private function fotos(array $fila): array
     {
         return array_values(array_filter(array_map('trim', explode('|', $fila['fotos']))));
-    }
-
-    /** Acepta 440000, 440.000 y $440.000. */
-    private function pesos(string $texto): ?int
-    {
-        $limpio = ltrim($texto, '$ ');
-
-        return preg_match('/^(\d{1,10}|\d{1,3}(\.\d{3}){1,3})$/', $limpio) ? (int) str_replace('.', '', $limpio) : null;
     }
 }

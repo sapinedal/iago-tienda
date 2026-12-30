@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Productos\RelationManagers;
 
 use App\Filament\Support\Campos;
+use App\Models\Variante;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -61,7 +63,17 @@ class VariantesRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('material'),
                 TextColumn::make('opcion')->label($this->opcion())->placeholder('—'),
-                TextInputColumn::make('precio')->type('number')->rules(['nullable', 'integer', 'min:0', 'max:9999999999'])->placeholder('A consultar'),
+                TextInputColumn::make('precio')->label('Precio (COP)')->prefix('$')->inputMode('numeric')->mask(Campos::mascaraPesos())->placeholder('A consultar')
+                    ->rules(['nullable', function (string $attribute, mixed $value, Closure $fail) {
+                        if (leerPesos((string) $value) === null) {
+                            $fail('Escribe un precio en pesos, sin decimales. Ejemplo: 440.000.');
+                        }
+                    }])
+                    ->updateStateUsing(function (Variante $record, mixed $state) {
+                        $record->update(['precio' => filled($state) ? leerPesos((string) $state) : null]);
+
+                        return $record->precio;
+                    }),
                 TextInputColumn::make('existencias')->type('number')->rules(['nullable', 'integer', 'min:0', 'max:99999'])->placeholder('Sin límite'),
                 ToggleColumn::make('activa'),
             ])
