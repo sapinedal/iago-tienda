@@ -56,7 +56,7 @@
     <dl class="promesas">
       @if (ajuste('entregas'))<div><dt>Entrega</dt><dd>@foreach (ajuste('entregas') as $e)<span>{{ $e['zona'] }}: {{ Str::lcfirst($e['tiempo']) }}</span>@endforeach</dd></div>@endif
       @if (ajuste('garantia_corta'))<div><dt>Garantía</dt><dd>{{ ajuste('garantia_corta') }}</dd></div>@endif
-      @if (ajuste('medios_pago'))<div><dt>Pago</dt><dd>{{ collect(ajuste('medios_pago'))->pluck('nombre')->implode(', ') }}</dd></div>@endif
+      @if (ajuste('medios_pago'))<div><dt>Pago</dt><dd>{{ collect(ajuste('medios_pago'))->pluck('nombre')->implode(', ') }}<span class="bancos mini">@foreach (ajuste('bancos') ?? [] as $b)@if (App\Support\MediosPago::logo($b['nombre'], $b['logo'] ?? null))@include('tienda._marca_pago', ['nombre' => $b['nombre'], 'subido' => $b['logo'] ?? null, 'alt' => $b['nombre']])@endif @endforeach</span></dd></div>@endif
     </dl>
     @if (ajuste('cuidados_texto'))<details class="mas"><summary>Cuidados</summary><p>{!! nl2br(e(ajuste('cuidados_texto'))) !!}</p></details>@endif
     @if (ajuste('garantia_texto'))<details class="mas"><summary>Garantía</summary><p>{!! nl2br(e(ajuste('garantia_texto'))) !!}</p></details>@endif

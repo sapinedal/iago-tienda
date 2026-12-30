@@ -323,6 +323,63 @@ if ($("#joya-form")) {
   visor.onclick = () => visor.close();
 }
 
+/* ---------- Filtrar piezas sin recargar ---------- */
+/* Los enlaces siguen funcionando solos; aquí solo se cambia la sección #piezas. */
+const piezas = $("#piezas");
+if (piezas) {
+  const listas = new Map();
+  const pedirPiezas = (url) => {
+    const clave = new URL(url, location.href).search;
+    if (!listas.has(clave)) {
+      const p = fetch("/" + clave).then((r) => (r.ok ? r.text() : Promise.reject(r))).then((t) => {
+        const nueva = new DOMParser().parseFromString(t, "text/html").querySelector("#piezas");
+        return nueva ? nueva.innerHTML : Promise.reject();
+      });
+      p.catch(() => listas.delete(clave));
+      listas.set(clave, p);
+    }
+    return listas.get(clave);
+  };
+  let turno = 0, actual = location.search;
+  const mostrarPiezas = async (url, enlace) => {
+    const mio = ++turno;
+    piezas.setAttribute("aria-busy", "true");
+    if (enlace?.closest(".filtros")) {
+      piezas.querySelectorAll(".filtros a").forEach((a) => a.toggleAttribute("aria-current", a === enlace));
+    }
+    try {
+      const html = await pedirPiezas(url);
+      if (mio !== turno) return;
+      piezas.innerHTML = html;
+      piezas.classList.add("cambio");
+      piezas.querySelectorAll(".pieza").forEach((n, i) => { n.style.animationDelay = `${Math.min(i, 7) * 45}ms`; });
+      actual = new URL(url, location.href).search;
+      if (enlace?.closest(".filtros") || !enlace) {
+        if (enlace) [...piezas.querySelectorAll(".filtros a")].find((n) => n.href === enlace.href)?.focus({ preventScroll: true });
+      } else piezas.scrollIntoView();
+      return true;
+    } catch {
+      if (mio === turno) location.href = url;
+    } finally {
+      if (mio === turno) piezas.removeAttribute("aria-busy");
+    }
+  };
+  const enlaceDe = (e) => e.target.closest?.(".filtros a, .paginas a");
+  piezas.addEventListener("click", async (e) => {
+    const a = enlaceDe(e);
+    if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const url = a.href;
+    if (await mostrarPiezas(url, a)) history.pushState(null, "", url);
+  });
+  /* Se adelanta la consulta al acercar el cursor, para que el cambio sea inmediato. */
+  piezas.addEventListener("pointerover", (e) => {
+    const a = e.pointerType === "mouse" && enlaceDe(e);
+    if (a) pedirPiezas(a.href).catch(() => {});
+  });
+  addEventListener("popstate", () => { if (location.search !== actual) mostrarPiezas(location.href); });
+}
+
 /* ---------- Animaciones al bajar ---------- */
 if (matchMedia("(prefers-reduced-motion:no-preference)").matches && "IntersectionObserver" in window) {
   const alVer = new IntersectionObserver((vistas) => {

@@ -22,7 +22,7 @@
 @if ($imagen)<meta property="og:image" content="{{ $imagen }}">@endif
 
 <meta name="theme-color" content="{{ ajuste('color_tinta') }}">
-<link rel="icon" href="{{ asset('tienda/img/icono.svg') }}" type="image/svg+xml">
+<link rel="icon" href="{{ asset('tienda/img/icono.svg') }}?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Cormorant+Garamond:ital,wght@1,400&family=Frank+Ruhl+Libre:wght@400&family=Jost:wght@300;400;500&display=swap">
@@ -31,6 +31,7 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body @isset($producto) data-producto="{{ $producto->id }}" @endisset>
+@include('carga', ['logo' => $subida(ajuste('logo'), 'logo.svg'), 'destello' => ! ajuste('logo')])
 <a class="saltar" href="#contenido">Ir al contenido</a>
 @if (ajuste('aviso'))<p class="aviso">{{ ajuste('aviso') }}</p>@endif
 
@@ -83,7 +84,7 @@
       <label>Tu WhatsApp<input name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="send" placeholder="300 123 4567" required maxlength="25"></label>
       @if (ajuste('medios_pago'))
       <fieldset class="pagar"><legend>¿Cómo quieres pagar?</legend><div class="valores">
-        @foreach (ajuste('medios_pago') as $m)<label><input type="radio" name="medio_pago" value="{{ $m['nombre'] }}" required><span>{{ $m['nombre'] }}</span></label>@endforeach
+        @foreach (ajuste('medios_pago') as $m)<label><input type="radio" name="medio_pago" value="{{ $m['nombre'] }}" required><span>@include('tienda._marca_pago', ['nombre' => $m['nombre']]){{ $m['nombre'] }}</span></label>@endforeach
       </div></fieldset>
       @endif
       <details class="mas" id="extras"><summary>Agregar ciudad o una nota</summary>

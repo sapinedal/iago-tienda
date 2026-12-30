@@ -18,6 +18,7 @@ use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         if ($proxies = config('app.proxies')) {
             TrustProxies::at($proxies === '*' ? '*' : explode(',', $proxies));
         }
+        Password::defaults(fn () => Password::min(10));
         Table::configureUsing(fn (Table $tabla) => $tabla->stackedOnMobile());
         Model::preventLazyLoading(! $this->app->isProduction());
         if ($this->app->isProduction()) {

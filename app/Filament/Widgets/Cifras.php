@@ -26,7 +26,7 @@ class Cifras extends StatsOverviewWidget
 
         return [
             Stat::make('Visitantes', number_format($eventos->visitantes, 0, ',', '.'))->description('Únicos por día'),
-            Stat::make('Clics en joyas', number_format($eventos->clics, 0, ',', '.'))->description($eventos->agregados.' veces agregadas a un pedido'),
+            Stat::make('Clics en joyas', number_format($eventos->clics, 0, ',', '.'))->description($eventos->agregados.((int) $eventos->agregados === 1 ? ' agregada' : ' agregadas').' a un pedido'),
             Stat::make('Pedidos', $total)->description($confirmados.' confirmados'),
             Stat::make('Ventas confirmadas', pesos((int) $ventas->sum('total')))->description('Confirmados, pagados y enviados'),
         ];

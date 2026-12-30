@@ -92,4 +92,12 @@ class TiendaTest extends TestCase
 
         $this->get('/')->assertSee('Envigado')->assertSee('Datáfono')->assertDontSee('Contraentrega')->assertDontSee('<h2>Garantía</h2>', false);
     }
+
+    public function test_los_medios_de_pago_muestran_su_logo(): void
+    {
+        $this->get('/')->assertSee('tienda/img/bancos/nequi.svg')->assertSee('alt="Bancolombia"', false);
+
+        app(Ajustes::class)->guardar(['bancos' => [['nombre' => 'Nequi', 'logo' => 'bancos/propio.png'], ['nombre' => 'Banco Nuevo', 'logo' => null]]]);
+        $this->get('/')->assertSee('bancos/propio.png')->assertDontSee('tienda/img/bancos/nequi.svg')->assertSee('Banco Nuevo');
+    }
 }

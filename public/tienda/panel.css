@@ -1,6 +1,6 @@
-/* Panel de iago: menú inferior del celular y calculadora. Los colores salen del tema de Filament. */
-:root{--p-fondo:#fff;--p-tarjeta:#fff;--p-texto:#1c1a17;--p-suave:#6b655c;--p-linea:#e5e1da;--p-marca:#8a6a38;--p-relleno:#f4f1eb}
-.dark{--p-fondo:#18181b;--p-tarjeta:#18181b;--p-texto:#f7f3ec;--p-suave:#a8a29a;--p-linea:#34343a;--p-marca:#d4b47c;--p-relleno:#27272a}
+/* Panel de iago: identidad de la marca, menú inferior del celular y calculadora. */
+:root{--p-fondo:#fffdf9;--p-tarjeta:#fff;--p-texto:#1c1a17;--p-suave:#6b6256;--p-linea:#e0d8ca;--p-marca:#8a6a38;--p-relleno:#f3eee5}
+.dark{--p-fondo:#211e1a;--p-tarjeta:#211e1a;--p-texto:#f7f3ec;--p-suave:#b3a999;--p-linea:#3a352d;--p-marca:#d4b47c;--p-relleno:#2c2823}
 .app-barra,.app-mas{display:none}
 @media(max-width:1023px){
  .fi-topbar-open-sidebar-btn,.fi-topbar-close-sidebar-btn{display:none!important}
@@ -11,7 +11,7 @@
  .app-barra span{display:grid;place-items:center;height:26px}
  .app-barra svg{width:25px;height:25px}
  .app-barra [aria-current]{color:var(--p-marca)}
- .app-barra .app-vender span{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:#8a6a38;color:#fff;box-shadow:0 0 0 5px var(--p-fondo)}
+ .app-barra .app-vender span{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:#1c1a17;color:#d4b47c;box-shadow:0 0 0 5px var(--p-fondo)}
  .app-mas[open]{display:block;position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:85dvh;margin:0;padding:0;border:0;border-radius:18px 18px 0 0;background:var(--p-fondo);color:var(--p-texto);overflow-y:auto;overscroll-behavior:contain}
  .app-mas::backdrop{background:rgba(0,0,0,.55)}
  .app-mas>div{padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -57,3 +57,115 @@
  .calc-fijo{position:fixed;z-index:19;inset:auto 0 calc(68px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;padding:10px 18px 16px;background:var(--p-fondo);border-top:1px solid var(--p-linea)}
  .calc-fijo b{font-size:22px;font-variant-numeric:tabular-nums}
 }
+
+/* ---------- Identidad de iago sobre Filament ---------- */
+:root{--p-lienzo:#f7f3ec;--p-titulo:'Bodoni Moda',Georgia,serif;--p-curva:cubic-bezier(.2,.7,.2,1);--p-estrella:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 20 200 200'%3E%3Cpath d='M120 20C136 104 136 104 220 120C136 136 136 136 120 220C104 136 104 136 20 120C104 104 104 104 120 20Z'/%3E%3C/svg%3E")}
+:root.fi{--text-xs:.8125rem;--text-sm:.9688rem;--radius-md:4px;--radius-lg:6px;--radius-xl:8px}
+.dark{--p-lienzo:#171512}
+.fi-body{background:var(--p-lienzo)}
+.fi-topbar,.fi-body-has-topbar .fi-sidebar-header,.fi-sidebar{background:var(--p-lienzo)!important;box-shadow:none!important}
+.fi-topbar{border-bottom:1px solid var(--p-linea)}
+.fi-topbar-ctn{overflow:visible}
+.fi-sidebar-nav{scrollbar-width:thin;scrollbar-color:transparent transparent;scrollbar-gutter:auto;row-gap:20px;padding-block:24px}
+.fi-sidebar-nav:hover{scrollbar-color:var(--p-linea) transparent}
+.fi-sidebar-group-label{font-size:14px;color:var(--p-suave)}
+.fi-sidebar-item-label{font-weight:400;color:var(--p-texto)}
+.fi-sidebar-item-btn>.fi-icon{color:var(--p-suave);transition:color .2s}
+.fi-sidebar-item-btn:hover{background:color-mix(in srgb,var(--p-marca) 8%,transparent)!important}
+.fi-sidebar-item.fi-active>.fi-sidebar-item-btn{background:color-mix(in srgb,var(--p-marca) 13%,transparent)!important}
+.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label{color:var(--p-texto)!important;font-weight:500}
+.fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-icon{color:var(--p-marca)}
+.fi-sidebar-item.fi-active>.fi-sidebar-item-btn::after{content:"";flex:none;width:12px;height:12px;background:var(--p-marca);mask:var(--p-estrella) center/contain no-repeat;-webkit-mask:var(--p-estrella) center/contain no-repeat}
+
+/* Menú del computador: columna en tinta y oro, todo a un clic */
+.riel-marca{display:none}
+@media(min-width:1024px){
+ .fi-body-has-navigation{padding-inline-start:104px}
+ .fi-topbar .fi-logo,.fi-topbar-start{display:none}
+ .fi-topbar{padding-inline:32px;border:0}
+ .fi-sidebar{position:fixed!important;inset:0 auto 0 0;z-index:31;width:104px!important;height:100dvh!important;background:#1c1a17!important;border:0}
+ .fi-sidebar-nav{padding:0 8px 16px;gap:0;row-gap:0;scrollbar-width:none}
+ .riel-marca{display:grid;place-items:center;height:84px;flex:none}.riel-marca img{width:62px}
+ .fi-sidebar-nav-groups{gap:0;row-gap:0;margin:0}
+ .fi-sidebar-group{gap:0;padding-block:8px;border-top:1px solid #3a352d}
+ .fi-sidebar-group-btn{display:none}
+ .fi-sidebar-group-items{gap:2px;row-gap:2px}
+ .fi-sidebar-item-btn{position:relative;flex-direction:column;justify-content:center;gap:4px;padding:7px 2px;border-radius:6px}
+ .fi-sidebar-item-btn:hover{background:#2c2823!important}
+ .fi-sidebar-item-btn>.fi-icon{width:23px;height:23px;color:#b3a999}
+ .fi-sidebar-item-label{flex:none;max-width:100%;font-size:13.5px;line-height:1.2;text-align:center;color:#d2c8b8}
+ .fi-sidebar-item-btn:hover>.fi-icon{color:#d4b47c}.fi-sidebar-item-btn:hover .fi-sidebar-item-label{color:#fff}
+ .fi-sidebar-item.fi-active>.fi-sidebar-item-btn{background:#2c2823!important}
+ .fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-icon{color:#d4b47c}
+ .fi-sidebar-item.fi-active>.fi-sidebar-item-btn>.fi-sidebar-item-label{color:#fff!important}
+ .fi-sidebar-item.fi-active>.fi-sidebar-item-btn::after{position:absolute;top:7px;left:9px;width:11px;height:11px;background:#d4b47c}
+ .fi-sidebar-item-btn .fi-sidebar-item-badge-ctn{position:absolute;top:3px;right:12px}
+ .fi-sidebar-item-badge-ctn .fi-badge{min-width:20px;padding:1px 6px;background:#d4b47c;color:#1c1a17;box-shadow:none;font-size:12px}
+ .fi-sidebar-item-badge-ctn .fi-badge *{color:inherit}
+ .fi-sidebar-item-btn:focus-visible{outline:2px solid #d4b47c;outline-offset:-2px}
+}
+@media(min-width:1024px) and (max-height:890px){
+ .riel-marca{height:62px}.riel-marca img{width:52px}.fi-sidebar-nav{padding-bottom:4px}.fi-sidebar-group{padding-block:4px}.fi-sidebar-group-items{gap:0;row-gap:0}
+ .fi-sidebar-item-btn{padding:4px 2px;gap:2px}.fi-sidebar-item-btn>.fi-icon{width:20px;height:20px}.fi-sidebar-item-label{font-size:12.5px}
+}
+@media(max-width:639px){.fi-section-content.fi-grid:has(.fi-wi-stats-overview-stat){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px 16px}.fi-wi-stats-overview-stat-value{font-size:26px}}
+
+.fi-header-heading{font-family:var(--p-titulo);font-weight:400;letter-spacing:0;font-size:clamp(30px,3vw,40px);line-height:1.15}
+.fi-section-header-heading,.fi-ta-header-heading,.fi-modal-heading,.calc h2{font-family:var(--p-titulo);font-weight:400;font-size:21px;line-height:1.3;letter-spacing:0}
+.fi-simple-header-heading{font-family:var(--p-titulo);font-weight:400;font-size:28px}
+.fi-section:not(.fi-section-not-contained),.fi-ta-ctn,.fi-simple-main,.fi-wi-chart .fi-section{box-shadow:0 0 0 1px var(--p-linea)!important}
+.fi-input-wrp{box-shadow:0 0 0 1px var(--gray-300)}.dark .fi-input-wrp{box-shadow:0 0 0 1px var(--gray-700)}
+.fi-input-wrp:focus-within{box-shadow:0 0 0 2px var(--p-marca)!important}
+
+/* Botón principal en tinta, como en la tienda */
+.fi-btn.fi-color-primary:not(.fi-outlined){background:#1c1a17;color:#fff;box-shadow:none}
+.fi-btn.fi-color-primary:not(.fi-outlined):hover{background:#3a342b;color:#fff}
+.fi-btn.fi-color-primary:not(.fi-outlined)>.fi-icon{color:var(--oro-claro,#d4b47c)}
+.dark .fi-btn.fi-color-primary:not(.fi-outlined){background:#d4b47c;color:#1c1a17}.dark .fi-btn.fi-color-primary:not(.fi-outlined):hover{background:#e8d5b0;color:#1c1a17}
+.dark .fi-btn.fi-color-primary:not(.fi-outlined)>.fi-icon{color:#1c1a17}
+.fi-btn{font-weight:500}
+
+/* Cifras: números de la marca entre líneas finas, sin cajas */
+.fi-wi-stats-overview-stat{background:none!important;box-shadow:none!important;border-radius:0;border-top:1px solid var(--p-texto);padding:16px 0 4px}
+.fi-wi-stats-overview-stat-label{font-weight:400;color:var(--p-suave)}
+.fi-wi-stats-overview-stat-value{font-family:var(--p-titulo);font-weight:400;font-size:clamp(28px,2.6vw,38px);letter-spacing:0;line-height:1.25;font-variant-numeric:lining-nums}
+
+/* Tablas */
+.fi-ta-header-cell{background:none;font-weight:500;font-size:14px;color:var(--p-suave)!important}
+.fi-ta-table thead,.fi-ta-table thead tr{background:none!important}
+.fi-ta-row{transition:background .15s}
+.fi-ta-row:hover{background:color-mix(in srgb,var(--p-marca) 6%,transparent)!important}
+.fi-ta-cell,.fi-ta-text-item{font-variant-numeric:tabular-nums}
+.fi-badge{border-radius:99px;padding-inline:10px}
+
+.fi-tabs{scrollbar-width:none}
+
+/* Pendientes del día */
+.hoy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.hoy a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-radius:8px;background:#1c1a17;color:#f7f3ec;transition:background .2s}
+.hoy a:hover{background:#322d25}.dark .hoy a{background:#2c2823}.dark .hoy a:hover{background:#3a342b}
+.hoy a:focus-visible{outline:2px solid var(--p-marca);outline-offset:2px}
+.hoy strong{display:block;font-size:19px;font-weight:500;line-height:1.35}.hoy small{font-size:15px;color:#d2c8b8}
+.hoy svg{width:20px;height:20px;flex:none;color:#d4b47c;transition:transform .25s var(--p-curva)}.hoy a:hover svg{transform:translateX(4px)}
+.hoy p{color:var(--p-suave)}
+
+/* Los bloques que aún cargan muestran la estrella de iago */
+.fi-loading-section .fi-loading-placeholder-content{display:grid;place-items:center;font-size:0}
+.fi-loading-section .fi-loading-placeholder-content>*{display:none}
+.fi-loading-section .fi-loading-placeholder-content::after{content:"";width:26px;height:26px;background:#b08d57;mask:var(--p-estrella) center/contain no-repeat;-webkit-mask:var(--p-estrella) center/contain no-repeat}
+
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+ .app-barra{view-transition-name:barra}.fi-sidebar{view-transition-name:menu}.fi-topbar-ctn{view-transition-name:cabecera}
+ .fi-header,.fi-page-content>*{animation:p-entra .4s var(--p-curva) backwards}.fi-page-content>*{animation-delay:.05s}
+ @keyframes p-entra{from{opacity:0;translate:0 8px}}
+ .fi-loading-section .fi-loading-placeholder-content::after{animation:p-estrella 1.4s ease-in-out infinite}
+ @keyframes p-estrella{0%,100%{opacity:.45;transform:scale(.7)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+ .fi-btn:active,.app-barra a:active span,.app-barra button:active span,.app-modulos a:active{transform:scale(.96)}
+ .fi-btn,.app-barra span,.app-modulos a{transition:transform .15s,background .2s}
+ .app-mas[open]{animation:p-hoja .32s var(--p-curva)}@keyframes p-hoja{from{transform:translateY(100%)}}
+ .app-mas[open]::backdrop{animation:p-velo .25s}@keyframes p-velo{from{opacity:0}}
+ .fi-sidebar-item.fi-active>.fi-sidebar-item-btn::after{animation:p-gira .6s var(--p-curva)}@keyframes p-gira{from{transform:scale(0) rotate(-90deg)}}
+}
+@media(prefers-reduced-motion:reduce){.fi *{transition:none!important}}

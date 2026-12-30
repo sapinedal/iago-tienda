@@ -252,6 +252,14 @@ class PanelTest extends TestCase
         $this->get('/')->assertSee('Nuevo')->assertSee('wa.me/573001112233', false)->assertSee('Elige');
     }
 
+    public function test_el_resumen_avisa_lo_pendiente(): void
+    {
+        $this->actingAs(User::factory()->create(['name' => 'Ana Ruiz']));
+        $this->get('/admin')->assertSee(', Ana')->assertSee('Todo al día');
+        $this->pedido();
+        $this->get('/admin')->assertSee('1 pedido por confirmar')->assertDontSee('Todo al día');
+    }
+
     public function test_estadisticas(): void
     {
         $p = $this->pedido();

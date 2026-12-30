@@ -15,12 +15,14 @@
   @if (ajuste('medios_pago'))
   <div>
     <h2>Cómo pagar</h2>
-    <dl>@foreach (ajuste('medios_pago') as $m)<div><dt>{{ $m['nombre'] }}</dt><dd>{{ $m['detalle'] ?? '' }}</dd></div>@endforeach</dl>
+    <dl>@foreach (ajuste('medios_pago') as $m)<div class="con-logo">@include('tienda._marca_pago', ['nombre' => $m['nombre']])<dt>{{ $m['nombre'] }}</dt><dd>{{ $m['detalle'] ?? '' }}</dd></div>@endforeach</dl>
   </div>
   @endif
   @if (ajuste('bancos'))
   <ul class="bancos" aria-label="Bancos y billeteras desde los que puedes transferir">
-    @foreach (ajuste('bancos') as $b)<li>@if ($b['logo'] ?? null)<img src="{{ Storage::disk(config('filesystems.medios'))->url($b['logo']) }}" alt="{{ $b['nombre'] }}" loading="lazy">@else{{ $b['nombre'] }}@endif</li>@endforeach
+    @foreach (ajuste('bancos') as $b)
+    <li>@if (App\Support\MediosPago::logo($b['nombre'], $b['logo'] ?? null))@include('tienda._marca_pago', ['nombre' => $b['nombre'], 'subido' => $b['logo'] ?? null, 'alt' => $b['nombre']])@else<span class="logo-pago">{{ $b['nombre'] }}</span>@endif</li>
+    @endforeach
   </ul>
   @endif
 </section>

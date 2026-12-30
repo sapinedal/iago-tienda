@@ -182,8 +182,16 @@ fieldset{border:0;margin:24px 0 0;padding:0}legend{padding:0;margin-bottom:10px}
 .confianza h2{font-size:27px;padding-top:18px;border-top:1px solid var(--oro);margin-bottom:14px}
 .confianza dl{margin:0;display:grid;gap:12px}.confianza dt{font-weight:500}.confianza dd{margin:0;color:var(--gris);max-width:32em}
 .bancos{grid-column:1/-1;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.bancos li{display:grid;place-items:center;min-height:48px;padding:6px 18px;background:#fff;border:1px solid var(--linea);font-weight:500}
-.bancos img{display:block;height:28px;width:auto;max-width:130px;object-fit:contain}
+.logo-pago{display:grid;place-items:center;height:52px;min-width:92px;padding:0 16px;background:#fff;border:1px solid var(--linea);font-weight:500}
+.logo-pago img{display:block;width:auto;height:auto;max-height:30px;max-width:112px}.logo-pago svg{width:26px;height:26px;color:var(--oro-texto)}
+.con-logo{display:grid;grid-template-columns:64px 1fr;column-gap:14px;align-items:center}.con-logo .logo-pago{grid-row:1/3;min-width:0;height:44px;padding:0 6px}.con-logo .logo-pago img{max-width:50px;max-height:26px}.con-logo dt{align-self:end}.con-logo dd{align-self:start}
+.bancos:not(.mini) [src*="bbva"]{max-height:21px}.bancos:not(.mini) [src*="nequi"]{max-height:25px}.bancos:not(.mini) [src*="daviplata"]{max-height:40px}
+.promesas .bancos.mini{display:flex;gap:6px;margin-top:10px}.mini .logo-pago{display:grid;height:34px;min-width:58px;padding:0 8px}.mini .logo-pago img{max-height:18px;max-width:64px}
+.pagar .valores{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+.pedido .pagar .valores label>span{align-content:center;gap:8px;min-height:92px;padding:10px 6px;text-align:center;line-height:1.2;font-size:15px;background:#FBF9F4}
+.pedido .pagar .logo-pago{min-width:0;min-height:0;height:32px;padding:0 6px;border:0;background:none}.pedido .pagar .logo-pago img{max-width:58px;max-height:26px}
+.pedido .pagar .valores input:checked+span{background:#fff;color:var(--tinta);border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+[aria-busy=true] .rejilla{opacity:.45}
 .promesas{margin:20px 0 0;border-top:1px solid var(--linea);padding-top:14px;display:grid;gap:8px}
 .promesas div{display:grid;grid-template-columns:86px 1fr;gap:12px}.promesas dt{font-weight:500}.promesas dd{margin:0;color:var(--gris)}.promesas dd span{display:block}
 .pedido .pagar{margin:4px 0 18px}.pedido .pagar legend{margin-bottom:8px}.pedido .pagar label{margin:0}.pedido .pagar input{margin:0;padding:0}
@@ -207,6 +215,8 @@ fieldset{border:0;margin:24px 0 0;padding:0}legend{padding:0;margin-bottom:10px}
  .pedido[open]{animation:cajon .38s cubic-bezier(.2,.7,.2,1)}@keyframes cajon{from{transform:translateX(100%)}}
  dialog[open]::backdrop{animation:velo .3s}@keyframes velo{from{opacity:0}}
  .linea{animation:entra .35s}
+ .cambio .pieza{animation:llega .45s cubic-bezier(.2,.7,.2,1) both}@keyframes llega{from{opacity:0;transform:translateY(10px)}}
+ .piezas .rejilla{transition:opacity .2s}
  .hilo{animation:hilo 1.3s cubic-bezier(.2,.7,.2,1) both}@keyframes hilo{from{width:0}}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}#marco:hover .ampliable{transform:none}}

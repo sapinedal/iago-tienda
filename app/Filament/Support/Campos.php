@@ -73,7 +73,7 @@ class Campos
     /** Ícono de sí o no que se cambia al presionarlo, sin entrar a editar. */
     public static function icono(string $campo): IconColumn
     {
-        return IconColumn::make($campo)->boolean()
+        return IconColumn::make($campo)->boolean()->falseColor('gray')
             ->tooltip(fn (Model $record) => self::puedeAlternar($record) ? ($record->$campo ? 'Presiona para desactivar' : 'Presiona para activar') : null)
             ->action(Action::make("alternar_{$campo}")->authorize(fn (Model $record) => self::puedeAlternar($record))
                 ->action(fn (Model $record) => $record->update([$campo => ! $record->$campo])));

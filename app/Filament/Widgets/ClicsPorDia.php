@@ -30,7 +30,7 @@ class ClicsPorDia extends ChartWidget
         return [
             'datasets' => [
                 ['label' => 'Clics', 'data' => $dias->map(fn ($d) => $filas[$d->toDateString()]->clics ?? 0)->all(), 'borderColor' => '#B08D57', 'backgroundColor' => '#B08D57', 'tension' => 0.2],
-                ['label' => 'Visitantes', 'data' => $dias->map(fn ($d) => $filas[$d->toDateString()]->personas ?? 0)->all(), 'borderColor' => '#7C8A99', 'backgroundColor' => '#7C8A99', 'tension' => 0.2],
+                ['label' => 'Visitantes', 'data' => $dias->map(fn ($d) => $filas[$d->toDateString()]->personas ?? 0)->all(), 'borderColor' => '#8C8273', 'backgroundColor' => '#8C8273', 'borderDash' => [4, 4], 'tension' => 0.2],
             ],
             'labels' => $dias->map(fn ($d) => $d->format('d/m'))->all(),
         ];

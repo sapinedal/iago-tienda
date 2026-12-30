@@ -2,16 +2,41 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\Pedidos\PedidoResource;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Dashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 
 class Resumen extends Dashboard
 {
     use HasFiltersForm;
 
     protected static ?string $title = 'Resumen';
+
+    protected static ?string $navigationLabel = 'Resumen';
+
+    public function getHeading(): string
+    {
+        $saludo = match (true) {
+            now()->hour < 12 => 'Buenos días',
+            now()->hour < 19 => 'Buenas tardes',
+            default => 'Buenas noches',
+        };
+
+        return $saludo.', '.Str::before(trim(auth()->user()->name), ' ');
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('vender')->label('Crear pedido')->icon(Heroicon::Plus)->url(PedidoResource::getUrl('create')),
+            Action::make('calcular')->label('Calcular un precio')->color('gray')->url(Calculadora::getUrl()),
+        ];
+    }
 
     public function getSubheading(): ?string
     {
